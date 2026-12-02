@@ -79,6 +79,8 @@ export async function create_engine({ factory, manifest, read, module = {} }) {
     }
 
     return {
+        /** The bgsage release this engine is, as its manifest names it. */
+        bgsage: manifest.bgsage,
         /**
          * Every legal play of `position.dice`, best first. Without `trimmed`
          * every play is searched at `ply`, which is what BgBotAnalyzer does.

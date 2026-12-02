@@ -1,7 +1,7 @@
 {
   "name": "@gammonview/engine",
-  "version": "1.1.0",
-  "description": "bgsage compiled to WebAssembly, with its networks, giving native bgsage's numbers in a browser; and the dice map over it.",
+  "version": "1.2.0",
+  "description": "bgsage compiled to WebAssembly, with its networks, giving native bgsage's numbers in a browser; the dice map over it; and gvanalysis's match, position and luck analysis ported to run on it.",
   "type": "module",
   "license": "MPL-2.0 AND MIT",
   "repository": {
@@ -19,6 +19,9 @@
   "exports": {
     ".": "./src/engine.js",
     "./dicemap.js": "./src/dicemap.js",
+    "./match.js": "./src/match.js",
+    "./position.js": "./src/position.js",
+    "./luck.js": "./src/luck.js",
     "./dist/*": "./dist/*"
   },
   "files": [
@@ -33,11 +36,16 @@
     "build": "./build.sh",
     "fixtures": "uv run --no-project --with \"bgsage==$(cat bgsage.version)\" python -I scripts/fixtures.py",
     "fixtures:dicemap": "cd .. && uv run python gvengine-js/scripts/dicemap_fixtures.py",
+    "fixtures:match": "cd .. && uv run python gvengine-js/scripts/match_fixtures.py",
+    "fixtures:position": "cd .. && uv run python gvengine-js/scripts/position_fixtures.py",
     "test": "node --test --test-timeout=600000 test/",
     "prepublishOnly": "node scripts/prepublish.mjs && npm test"
   },
+  "dependencies": {
+    "pako": "^3.0.1"
+  },
   "peerDependencies": {
-    "@gammonview/gvformat": ">=3.0.0"
+    "@gammonview/gvformat": ">=3.1.1"
   },
   "devDependencies": {
     "@gammonview/gvformat": "file:../gvformat-js"

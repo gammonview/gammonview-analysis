@@ -63,7 +63,11 @@ section.
   server's details are in the author's local notes, which are not tracked here.)
 - **`gvengine-js/`** — bgsage compiled to WebAssembly for the browser, with
   the dice map over it (`src/dicemap.js`, the browser half of
-  `gvanalysis.dicemap`). Published as **`@gammonview/engine`** from this
+  `gvanalysis.dicemap`) and a port of the analysis a page needs
+  (`src/match.js`, `src/position.js`, `src/luck.js`: `gvanalysis.match`,
+  `.position`/`.positionmove` and `.luck`). **A change to one of those Python
+  modules is a change to its port too** -- the parity tests
+  (`test/match.test.mjs`, `test/position.test.mjs`) hold them together. Published as **`@gammonview/engine`** from this
   directory, like gvformat-js, and GammonView imports it:
 
   ```bash

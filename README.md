@@ -144,13 +144,14 @@ than downstream. Python and JavaScript must agree byte-for-byte — the same
 `.gvab` in gives the same `.gva` JSON out — and the two test suites check that
 from either side.
 
-There is no JavaScript port of `gvanalysis`, but the engine itself runs in a
-browser: [`gvengine-js/`](gvengine-js/) is bgsage compiled to WebAssembly, with a
+The engine itself runs in a browser: [`gvengine-js/`](gvengine-js/) is bgsage compiled to WebAssembly, with a
 single-threaded and a threaded build. It covers what match analysis asks of the
 engine — n-ply checker and cube decisions, `checker_eval`'s staged screen, 2T/3T
 rollouts of whole decisions, named plays and single boards, and luck's 21-roll
-sweep — held by parity tests to within 5e-6 of native bgsage's equities. Not yet
-published; its README has the calls and measured costs.
+sweep — held by parity tests to within 5e-6 of native bgsage's equities. Beside it is
+a JavaScript port of the part of `gvanalysis` a page needs -- a match at the
+presets without a middle tier, one position, named plays at 2T/3T, and luck --
+held to the Python's own output. Its README has the calls and measured costs.
 
 ## Command-line tools
 

@@ -21,10 +21,12 @@ same way.
 npm install @gammonview/engine @gammonview/gvformat
 ```
 
-`@gammonview/gvformat` is a peer dependency: the dice map reads OGIDs and the
-match equity table through it. The engine itself needs nothing.
+`@gammonview/gvformat` is a peer dependency: the dice map and the analysis
+modules read OGIDs, the match equity table and `.gvab` files through it. The
+engine itself needs nothing.
 
-The package holds the JavaScript (`src/engine.js`, `src/dicemap.js`) and the
+The package holds the JavaScript (`src/engine.js`, `src/dicemap.js`, and the
+analysis in `src/match.js`, `src/position.js` and `src/luck.js`) and the
 build it drives (`dist/`): two emscripten modules, the single-threaded one and
 the threaded one, the networks and the bearoff database, about 14 MB. A page
 serves `dist/` itself — `create_engine` is handed a `read(name)` that fetches
@@ -106,6 +108,30 @@ cut to five plays drops the best play, which the test allows once a map and
 only in the roller's disfavour. Market losers are held to `market_losers`'
 counts exactly, at 2-ply.
 
+### Analysis
+
+The engine answers questions about one position; `gvanalysis` turns those
+answers into what a reader sees. Three modules port that layer, so a page can
+analyse without the service and get the service's answer:
+
+- `@gammonview/engine/match.js` -- a whole match, as `gvanalysis.match`
+  analyses it: `analyze_gvab_bgsage(gvab, engine, {preset})` returns the
+  analysed `.gvab`, gzipped, and `analyze_ogxm_bgsage` the `data` dict. The
+  presets without a middle tier (`PRESETS`: Quick, Fast, Deep, Deep+).
+- `@gammonview/engine/position.js` -- one decision, as `POST /position`
+  answers it (`position_in_bgsage`), and named plays rolled out at 2T or 3T, as
+  `POST /position/moves` does (`moves_in_bgsage`).
+- `@gammonview/engine/luck.js` -- a roll's luck, as `POST /luck` measures it
+  (`roll_luck`, and `bgsage_luck(engine)` for a luck filler's interface).
+
+Each is a port of named Python functions -- the file's header lists them --
+and a change to one side is a change to both. `test/match.test.mjs` and
+`test/position.test.mjs` hold them to the Python's own output on the same
+inputs (`npm run fixtures:match`, `npm run fixtures:position`): every field the
+same, every number to the fourth place. The match test takes about three
+minutes on one thread; Deep+ is minutes a match more, and runs only with
+`GV_SLOW=1`. They need `pako` for gzip, which is a dependency.
+
 ## Two builds
 
 - **`gvengine.mjs`** runs anywhere. Leave `threads` at 1: it has no threads to
@@ -151,7 +177,8 @@ npm test          # skips when dist/ is absent
 `bgsage.version` is the one input. `build.sh` clones that tag of bgsage for the
 C++ and takes the networks from that wheel on PyPI, so the engine and its
 networks cannot come from different releases. Moving it: edit the file, rebuild,
-`npm run fixtures`, `npm run fixtures:dicemap`, `npm test`. The test refuses fixtures from another version.
+`npm run fixtures`, `npm run fixtures:dicemap`, `npm run fixtures:match`,
+`npm run fixtures:position`, `npm test`. The tests refuse fixtures from another version.
 
 The build compiles a patched copy of the sources, never the checkout. The one
 patch routes `neural_net.cpp` to its NEON path: wasm32 is neither x86 nor ARM,
