@@ -97,11 +97,15 @@ def candidate_boards(state: PositionState) -> dict[str, list[int]]:
     boards: dict[str, list[int]] = {}
     for cand in possible_moves(state.board, state.die1, state.die2):
         board = list(cand)
-        notation = compute_move_notation(
-            state.board, board, state.die1, state.die2)
-        # Distinct candidates give distinct notations; first-wins is only a
-        # guard against a duplicate the move generator happened to emit twice.
-        boards.setdefault(_key(notation), board)
+        # Named under both orders of the dice: the order moves the hit mark
+        # (`7/1 6/1*` rolling 5-6 is `7/1* 6/1` rolling 6-5), and a client
+        # normalises the id high die first while a match row keeps the dice
+        # as they were recorded.
+        for d1, d2 in ((state.die1, state.die2), (state.die2, state.die1)):
+            notation = compute_move_notation(state.board, board, d1, d2)
+            # First-wins is only a guard against a duplicate the move
+            # generator happened to emit twice.
+            boards.setdefault(_key(notation), board)
     return boards
 
 

@@ -57,6 +57,8 @@ def raises_move_error(fn, label: str) -> None:
 #: The opening 31, and the same board with no dice (a cube decision).
 OPENING_31_OGID = "11ccccchhhjjjjj:66666888dddddoo:N0N:13:B:R:0:0:0:0"
 OPENING_CUBE_XGID = "XGID=-b----E-C---eE---c-e----B-:0:0:-1:00:0:0:0:0:8"
+#: A 6-5 that can hit a blot on the ace from the 7 and the 6 (gammonview#7).
+HIT_ON_ACE_65_OGID = "01223ffhhjjjlll:4455666778888kn:N0N:65:W:R:0:0:1:0"
 
 
 def main() -> int:
@@ -94,6 +96,15 @@ def main() -> int:
     raises_move_error(
         lambda: analyze_moves(OPENING_31_OGID, ["8/5 6/5"], level="9ply"),
         "an unknown level")
+
+    print("4. a play is found by the name either order of the dice gives it")
+    # Recorded 5-6 the play is `7/1 6/1*`; the id here is normalised to 6-5,
+    # under which the same play is `7/1* 6/1`.
+    both = analyze_moves(HIT_ON_ACE_65_OGID, ["7/1 6/1*", "7/1* 6/1"], level="1ply")
+    rows = both["moves"]
+    check([m["notation"] for m in rows] == ["7/1 6/1*", "7/1* 6/1"],
+          "both names are accepted")
+    check(rows[0]["equity"] == rows[1]["equity"], "and name the same play")
 
     print(f"\n{_checks - len(_failures)}/{_checks} checks passed.")
     if _failures:
