@@ -13,6 +13,27 @@ when the repository was opened; they are kept because they record why things
 are the way they are — particularly the breaking changes and the measurements
 behind several design decisions. Dates are the tag dates.
 
+## 3.8.1 — 2026-12-01
+
+**A play is found by its name under either order of the dice** *(fixed)*
+
+`gvanalysis.positionmove` matches a named play against the position's legal
+plays by notation, and the order of the dice moves the hit mark: `7/1 6/1*`
+rolled 5-6 is `7/1* 6/1` rolled 6-5. A client normalises the id high die
+first while a match row keeps the dice as they were recorded, so upgrading
+such a play was refused as "not a legal move for this position". Each play is
+now named under both orders.
+
+**The browser analysis ships in `@gammonview/engine`** *(added)*
+
+The JavaScript port of the analysis a page needs -- a match at the presets
+without a middle tier, one position, named plays at 2T/3T, and luck -- moved
+out of the GammonView site and into `@gammonview/engine` 1.2.0 as `match.js`,
+`position.js` and `luck.js`, with the parity tests that hold them to the
+Python here. A change to `gvanalysis.match`, `.position`, `.positionmove` or
+`.luck` is now a change to its port in the same repository. The engine also
+reports the bgsage release it is, as `engine.bgsage`.
+
 ## 3.8.0 — 2026-11-23
 
 **Market losers** *(added)*
