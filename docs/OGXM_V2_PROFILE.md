@@ -252,6 +252,23 @@ trivial, every resignation, never an illegal play — and `pr=` lists the
 decisions where the document says otherwise, each as its `ply_ref` and a letter:
 `c` the decision's own flag, `l` a live cube's, `i` `illegal_move`.
 
+### Conventions in the document's own annotations
+
+Not every annotation we write is one of ours. A note a player makes is the
+document's own (`annotations` on the match, a game or a ply) and is written as
+an ordinary `ANNO` record, outside our namespace, so that any v2 reader can
+honour it rather than only keep it. The codec gives these no meaning; the
+viewer does, and this is where that meaning is written down.
+
+| Key | Scope | Value | Meaning |
+|---|---|---|---|
+| `bookmark` | ply | empty | A player marked this position to come back to. At most one per ply; a reader that shows bookmarks shows the ply as marked, and one that does not keeps the record |
+
+`bookmark` is deliberately not `x-gammonview-bookmark`: that namespace is for
+what the codec encodes on the document's behalf, and the writer refuses it on
+the document's own annotations. A bookmark is a fact about the match any
+program could show, and a plain key leaves room for v2 to adopt it.
+
 ## 4. Reading it back
 
 `read_gvab(write_gvab(D))` gives `D` back, except:
