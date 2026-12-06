@@ -25,3 +25,9 @@ export { encode_match, decode_match } from './share.js';
 export {
   PLACE_SEPARATOR, cleanPlace, splitPlace, joinPlace,
 } from './place.js';
+export {
+  positionDocument, positionDocument as position_document,
+  isPositionDocument, isPositionDocument as is_position_document,
+  decisionPlyAt, decisionPlyAt as decision_ply_at,
+  documentPosition, documentPosition as document_position,
+} from './position.js';

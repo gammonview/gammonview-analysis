@@ -8,6 +8,8 @@ Usage:
     uv run gvan-position "11ccccchhhjjjjj:66666888dddddoo:N0N:13:B:R:0:0:0:0"
     uv run gvan-position "<id>" --level 3ply
     uv run gvan-position "<id>" --dice [--play "13/7 8/7"] [--after-take]
+    uv run gvan-position "<id>" --grid [truncated2]
+    uv run gvan-position "<id>" --out position.gvap [--grid] [--dice]
 
 Which format was given is detected from the string itself (an explicit
 ``XGID=``/``OGID=`` label wins); see ``gvformat.ogid.looks_like_ogid``.
@@ -22,6 +24,7 @@ here as there is for a whole match.
 from __future__ import annotations
 
 import argparse
+import re
 import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -65,6 +68,9 @@ class PositionState:
     #: Whether beavers are allowed, the other half of that field; None in the
     #: same cases.
     beaver: bool | None = None
+    #: The match's length, 0 for money: what puts ``away1``/``away2`` back into
+    #: a score, for a file that states one.
+    match_length: int = 0
 
 
 #: Back-compat alias -- this was XGID-only before OGID input was added.
@@ -181,6 +187,7 @@ def parse_xgid(xgid: str) -> PositionState:
     return PositionState(
         board, die1, die2, cube_value, cube_owner, away1, away2, is_crawford,
         mover_is_white=mover_is_white, jacoby=jacoby, beaver=beaver,
+        match_length=max(match_len, 0),
     )
 
 
@@ -227,6 +234,7 @@ def state_from_ogid(ogid: str) -> PositionState:
         is_crawford=state.crawford,
         force_cube=force_cube,
         mover_is_white=state.mover_is_white,
+        match_length=state.match_length,
     )
 
 
@@ -385,6 +393,149 @@ def analyze_position(
     return result
 
 
+# --- A position file ---------------------------------------------------------
+
+
+def _level_ply(level: str | None) -> int:
+    """The search depth a level names, for the format's ``ply``: 3 for 3ply
+    and for truncated3 alike, 0 for a full rollout."""
+    m = re.fullmatch(r"(?:truncated)?(\d+)(?:ply)?", level or "")
+    return int(m.group(1)) if m else 0
+
+
+def analysis_block(result: dict) -> dict:
+    """An ``analyze_position`` result as the ``{info, analysis}`` block a
+    position document carries: the decision as a match ply's analysis would
+    hold it, nothing played and nothing counted against anyone."""
+    from .match import DISPLAY_NAME, engine_build, model_id
+
+    level = result["eval_level"]
+    if result["kind"] == "cube":
+        cube = result["cube"]
+        analysis = {
+            "correct_action": cube["correct_action"],
+            "no_double_equity": cube["no_double_equity"],
+            "double_take_equity": cube["double_take_equity"],
+            "double_pass_equity": cube["double_pass_equity"],
+            "eval": cube["eval"], "eval_level": level,
+            "equity_loss": 0, "ply": _level_ply(level), "decision": False,
+        }
+    else:
+        alternatives = [{"move": a["move"], "equity": a["equity"], "eval": a["eval"],
+                         "eval_level": a.get("eval_level") or level, "is_played": False}
+                        for a in result["alternatives"]]
+        analysis = {
+            "eval": alternatives[0]["eval"] if alternatives else None,
+            "best_equity": alternatives[0]["equity"] if alternatives else 0,
+            "equity_loss": 0, "ply": _level_ply(level), "decision": False,
+            "alternatives": alternatives,
+        }
+    info = {"eval_level": level, "ply": _level_ply(level), "model_id": model_id(),
+            "model_name": DISPLAY_NAME, "timestamp": int(time.time())}
+    build = engine_build()
+    if build:
+        info["engine_build"] = build
+    if result.get("elapsed") is not None:
+        info["duration_ms"] = round(result["elapsed"] * 1000)
+    return {"info": info, "analysis": analysis}
+
+
+def _dice_field(dist: dict, market: dict | None) -> dict:
+    """A dice map and its market count as ``gvformat`` keeps them on a decision."""
+    out = {"ply": _level_ply(dist["eval_level"]), "roller": dist["roller"], "doubled": dist["doubled"],
+           "jacoby": dist["jacoby"], "beaver": dist["beaver"], "won": dist["won"],
+           "average": dist["average"], "rolls": dist["rolls"], "market": None}
+    if market:
+        out["market"] = {"ply": _level_ply(market["eval_level"]), "decision": market["decision"],
+                         "pass": market["pass"], "too_good": market["too_good"],
+                         "gainers": market["gainers"], "rolls": market["rolls"]}
+    return out
+
+
+def position_file(
+    position_id: str,
+    *,
+    level: str = "3ply",
+    grid_level: str | None = None,
+    dice_level: str | None = None,
+    play: str | None = None,
+    jacoby: bool | None = None,
+    beaver: bool | None = None,
+    on_progress: "Callable[[int, int, str], None] | None" = None,
+    on_step: "Callable[[str], None] | None" = None,
+) -> tuple[dict, dict]:
+    """A position analysed, as a ``.gvap`` document: ``(document, result)``.
+
+    The decision is read at ``level``, as ``analyze_position`` reads it. With
+    ``grid_level`` a cube decision carries its score grid read at that level;
+    with ``dice_level`` its dice maps -- a cube decision's own rolls, with the
+    market count, and the rolls after a double and a take where it can double;
+    a checker play's the replies to ``play`` (or the best play). ``on_step``
+    is told what is being read, for a caller printing progress.
+    """
+    from gvformat.position import position_document
+
+    step = on_step or (lambda _what: None)
+    state = parse_position_id(position_id)
+    money = not state.away1 and not state.away2
+    if jacoby is None:
+        jacoby = state.jacoby if state.jacoby is not None else True
+    if beaver is None:
+        beaver = state.beaver if state.beaver is not None else True
+
+    step(f"analysis ({level})")
+    result = analyze_position(position_id, level=level, on_progress=on_progress,
+                              jacoby=jacoby, beaver=beaver)
+    block = analysis_block(result)
+    analysis = block["analysis"]
+    checker = result["kind"] == "checker"
+
+    if grid_level:
+        from .scoregrid import score_grid
+        if checker:
+            raise ValueError("a score grid is of a cube decision, and this is a checker play")
+        step(f"score grid ({grid_level})")
+        analysis["score_grid"] = score_grid(position_id, level=grid_level)
+
+    if dice_level:
+        from .dicemap import MARKET_LEVELS, can_double, dice_distribution, market_losers
+        from .positionmove import _key
+        if checker:
+            alternatives = result["alternatives"]
+            wanted = _key(play) if play else _key(alternatives[0]["notation"]) if alternatives else None
+            at = next((i for i, a in enumerate(alternatives) if _key(a["notation"]) == wanted), None)
+            if at is None:
+                raise ValueError(f"{play!r} is not among the plays analysed")
+            step(f"dice map of the replies to {alternatives[at]['notation']} ({dice_level})")
+            dist = dice_distribution(position_id, level=dice_level, play=alternatives[at]["notation"],
+                                     jacoby=jacoby, beaver=beaver)
+            analysis["alternatives"][at]["dice_map"] = _dice_field(
+                {**dist, "jacoby": jacoby and money, "beaver": beaver and money}, None)
+        else:
+            step(f"dice map ({dice_level})")
+            dist = dice_distribution(position_id, level=dice_level, jacoby=jacoby, beaver=beaver)
+            market = None
+            if dice_level in MARKET_LEVELS:
+                step(f"market losers ({dice_level})")
+                market = market_losers(position_id, level=dice_level, jacoby=jacoby, beaver=beaver)
+            rules = {"jacoby": jacoby and money, "beaver": beaver and money}
+            analysis["dice_map"] = _dice_field({**dist, **rules}, market)
+            if can_double(state):
+                step(f"dice map after a double and a take ({dice_level})")
+                doubled = dice_distribution(position_id, level=dice_level, doubled=True,
+                                            jacoby=jacoby, beaver=beaver)
+                analysis["dice_map_doubled"] = _dice_field({**doubled, **rules}, None)
+
+    doc = position_document(
+        board=state.board, mover_is_white=state.mover_is_white,
+        dice=(state.die1, state.die2) if checker else None,
+        cube_value=state.cube_value, cube_owner=state.cube_owner,
+        match_length=state.match_length, away1=state.away1, away2=state.away2,
+        crawford=state.is_crawford, jacoby=jacoby, beaver=beaver, blocks=[block],
+    )
+    return doc, result
+
+
 def _alternatives(state: PositionState, moves) -> list[dict]:
     """Ranked moves, as OGXM ``Alt`` objects.
 
@@ -522,10 +673,30 @@ def main() -> None:
         "--after-take", action="store_true",
         help="With --dice at a cube decision: the rolls after a double and a take")
     parser.add_argument(
+        "--grid", nargs="?", const="3ply", default=None, metavar="LEVEL",
+        choices=("3ply", "truncated2", "truncated3"),
+        help="At a cube decision: the score grid, the decision read at every "
+             "score from 7-away to 2-away for each side (gvanalysis.scoregrid). "
+             "LEVEL is 3ply (default, seconds), truncated2 (SR+) or truncated3 "
+             "(SR++), minutes")
+    parser.add_argument(
+        "--out", default=None, metavar="FILE.gvap",
+        help="Write the position and its analysis to a .gvap file, which "
+             "GammonView's position analyser opens. With --grid the file keeps "
+             "the score grid, and with --dice the dice maps (read at 2ply unless "
+             "--level names an n-ply level)")
+    parser.add_argument(
         "--no-progress", action="store_true",
         help="Suppress the rollout progress bar (it is stderr-only and already "
              "a no-op when stderr is not a TTY)")
     args = parser.parse_args()
+    if args.out:
+        if args.after_take:
+            parser.error("--after-take goes with --dice alone; a file keeps both cube maps")
+        if args.play and not args.dice:
+            parser.error("--play goes with --dice")
+        _write_position_file(args, parser)
+        return
     if args.level is None:
         args.level = "2ply" if args.dice else "3ply"
     if (args.play or args.after_take) and not args.dice:
@@ -542,6 +713,15 @@ def main() -> None:
                if state.away1 == 0 else f"match {state.away1}-away vs {state.away2}-away")
     print(f"Position ({fmt}): cube={state.cube_value} ({state.cube_owner})  {context}"
           + ("  [Crawford]" if state.is_crawford else ""))
+
+    if args.grid:
+        from .scoregrid import ScoreGridError, print_score_grid, score_grid
+        try:
+            print_score_grid(score_grid(args.position_id, level=args.grid))
+        except ScoreGridError as e:
+            parser.error(str(e))
+        print(f"\nAnalysis time: {time.perf_counter() - t0:.2f}s")
+        return
 
     if args.dice:
         from .dicemap import (DICE_LEVELS, MARKET_LEVELS, DiceMapError, dice_distribution,
@@ -603,3 +783,37 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def _write_position_file(args, parser) -> None:
+    """``--out``: the analysis, and the grid and dice maps asked for, as a ``.gvap``."""
+    from gvformat import write_gvab
+
+    from .dicemap import DICE_LEVELS
+
+    t0 = time.perf_counter()
+    level = args.level or "3ply"
+    # A map is 21 searches (and a market count 441 more), so it is read at
+    # 2ply unless an n-ply level was asked for by name.
+    dice_level = None
+    if args.dice:
+        dice_level = args.level if args.level in DICE_LEVELS else "2ply"
+    try:
+        doc, result = position_file(
+            args.position_id, level=level, grid_level=args.grid, dice_level=dice_level,
+            play=args.play, jacoby=args.jacoby, beaver=args.beaver,
+            on_step=lambda what: print(f"Reading the {what}...", flush=True))
+    except ValueError as e:
+        parser.error(str(e))
+    if result["kind"] == "checker":
+        print_checker_play(result)
+    else:
+        print_cube_action(result)
+    analysis = doc["games"][-1]["plies"][-1]["analyses"][0]
+    if analysis.get("score_grid"):
+        from .scoregrid import print_score_grid
+        print_score_grid(analysis["score_grid"])
+    with open(args.out, "wb") as f:
+        f.write(write_gvab(doc))
+    print(f"\nWrote {args.out}  ({time.perf_counter() - t0:.2f}s)")
+

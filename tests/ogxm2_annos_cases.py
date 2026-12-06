@@ -224,6 +224,66 @@ def annotated_decisions_fallback() -> dict:
     return B.settled(doc)
 
 
+_ROLLS = [(a, b) for a in range(1, 7) for b in range(a, 7)]
+
+
+def _grid(level: str) -> list:
+    """A score grid as the engine gives it: a dead cube where the cube's 2
+    already wins a 2-away doubler the match, odd equities to round."""
+    cells = []
+    for i, a1 in enumerate(range(2, 8)):
+        for j, a2 in enumerate(range(2, 8)):
+            if a1 == 2:
+                cells.append({"away1": a1, "away2": a2, "dead": True, "action": None,
+                              "nd": None, "dt": None, "dp": None, "level": level})
+                continue
+            action = ["no_double", "double_take", "double_pass", "too_good"][(i + j) % 4]
+            cells.append({"away1": a1, "away2": a2, "dead": False, "action": action,
+                          "nd": 0.123456 * (i - j) + 0.5, "dt": 1 - 0.0371 * i, "dp": 1, "level": level})
+    return cells
+
+
+def _dice_map(roller: str, *, ply: int = 2, doubled: bool = False, marks: bool = False,
+              market: bool = False, jacoby: bool = True) -> dict:
+    rolls = []
+    for k, (a, b) in enumerate(_ROLLS):
+        r = {"dice": [a, b], "weight": 1 if a == b else 2, "equity": (k - 10) / 17}
+        if marks:
+            r["cube"] = [None, "double_take", "double_pass", "too_good"][k % 4]
+        rolls.append(r)
+    out = {"ply": ply, "roller": roller, "doubled": doubled, "jacoby": jacoby, "beaver": True,
+           "won": False, "average": 0.031249, "rolls": rolls, "market": None}
+    if market:
+        out["market"] = {"ply": 2, "decision": "no_double", "pass": 40, "too_good": 3, "gainers": 0,
+                         "rolls": [{"dice": [a, b], "weight": 1 if a == b else 2,
+                                    "pass": k % 3, "too_good": 0, "gainers": 0}
+                                   for k, (a, b) in enumerate(_ROLLS)]}
+    return out
+
+
+def extras() -> dict:
+    """A decision's score grid and dice maps (``gvformat/decisionextras.py``):
+    on a double, beside a note of the document's own; on a dice ply's cube
+    decision; on two alternatives as the replies to them; and a record of ours
+    in a later body version, which stays an annotation."""
+    doc = B.settled(B.golden(B.MONEY))
+    plies = doc["games"][0]["plies"]
+    a = plies[5]["analysis"]
+    a["cube_decision"]["score_grid"] = _grid("truncated2")
+    a["cube_decision"]["dice_map"] = _dice_map("mover", market=True)
+    a["alternatives"][0]["dice_map"] = _dice_map("opponent", ply=3, marks=True)
+    a["alternatives"][2]["dice_map"] = {"ply": 2, "roller": "opponent", "doubled": False, "jacoby": False,
+                                        "beaver": True, "won": True, "average": None, "rolls": [],
+                                        "market": None}
+    a["alternatives"][1]["annotations"] = [{"value": "2:{}", "key": "x-gammonview-dicemap"}]
+    d = plies[20]["analysis"]
+    d["annotations"] = [{"value": "the double"}]
+    d["score_grid"] = _grid("3ply")
+    d["dice_map"] = _dice_map("mover", jacoby=False)
+    d["dice_map_doubled"] = _dice_map("mover", doubled=True)
+    return B.settled(doc)
+
+
 def all_cases() -> dict[str, dict]:
     return {
         "clock-video": clock_video(),
@@ -235,6 +295,7 @@ def all_cases() -> dict[str, dict]:
         "annotated-decisions-fallback": annotated_decisions_fallback(),
         "video-dropped-mark": video_dropped_mark()[0],
         "clock-gap": clock_gap()[0],
+        "extras": extras(),
     }
 
 
@@ -255,6 +316,13 @@ def errors() -> dict[str, dict]:
     doc = base()
     doc["clock_info"] = {"reserve_ms": -1}
     out["negative-clock"] = doc
+    doc = extras()
+    d = doc["games"][0]["plies"][20]["analysis"]
+    d["annotations"].append({"value": "2:{}", "key": "x-gammonview-scoregrid"})
+    out["extras-field-and-record"] = doc
+    doc = extras()
+    doc["games"][0]["plies"][20]["analysis"]["dice_map"]["ply"] = 5
+    out["extras-unwritable"] = doc
     return out
 
 

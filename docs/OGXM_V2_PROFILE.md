@@ -235,6 +235,9 @@ holds is split over `key`, `key~1`, `key~2`, ... and joined in that order.
 | `x-gammonview-<field>` | match or game | a value of that document field v2 cannot hold (§1); `x-gammonview-white_profile.<field>` / `black_profile.<field>` for a profile's |
 | `x-gammonview-annotations` | match | base64 of a JSON list of the document's `annotations` that `ANNO` cannot address or hold, each `{s: scope, g: game, p: ply, a: analysis_id, k: kind, i: alternative, v: the record}` in the document's own coordinates: a decision `DECS` does not carry, a value past a cap, drawings the rules forbid, a ply v2 has no record of |
 | `x-gammonview-video.url` | match | a video `url` v2 would drop (not `https`, or over 512 bytes) |
+| `x-gammonview-scoregrid` | decision (cube) | a decision's `score_grid` (*A decision's own reads*, below) |
+| `x-gammonview-dicemap` | decision (cube) or alternative | a decision's or an alternative's `dice_map` |
+| `x-gammonview-dicemap.doubled` | decision (cube) | a decision's `dice_map_doubled` |
 
 Labels in `level=` and `luck=` are percent-encoded except for letters, digits
 and ` +-_./()`.
@@ -251,6 +254,27 @@ a checker play with at least two alternatives that differ, a cube that is not
 trivial, every resignation, never an illegal play — and `pr=` lists the
 decisions where the document says otherwise, each as its `ply_ref` and a letter:
 `c` the decision's own flag, `l` a live cube's, `i` `illegal_move`.
+
+### A decision's own reads
+
+Three fields of a decision hold engine reads about it that take seconds to
+minutes to make, kept so a file opens with them rather than reading them again.
+Each is an `ANNO` record of ours at decision or alternative scope, written and
+placed as the document's own annotations at those scopes are (an alternative's
+by its place in `DECS`; one `ANNO` cannot address goes in
+`x-gammonview-annotations`), but read back into the field rather than into
+`annotations`. The value after `1:` is compact JSON; equities are to four
+places.
+
+| Field | On | Value after `1:` |
+|---|---|---|
+| `score_grid` | a cube decision (the analysis object, `cube_decision` or `missed_double`) | `{"cells": [...]}`: the decision read at other match scores, the board and cube as they are. Each cell `[away1, away2, action, nd, dt, dp, level]`, ascending by `away1` then `away2`, the doubler `away1` away; `action` one of `ND` `DT` `DP` `TG`; equities the doubler's, normalized; `level` `3ply`, `truncated2` or `truncated3`. `[away1, away2, null, level]` where the cube already wins the doubler the match. In the document a cell is `{away1, away2, dead, action, nd, dt, dp, level}`, `action` spelled `no_double`, `double_take`, `double_pass`, `too_good` |
+| `dice_map` | a cube decision, or an alternative | `{ply, roller, doubled, rules, won?, average, rolls, market?}`: the 21 rolls' equities after the best play at `ply` (1 to 4), a cube decision's own rolls (`roller` `mover`) or the opponent's replies to that play (`opponent`). `rules` holds `j` and `b` for the money rules it was read under. `rolls` is `[["<d1><d2>", equity, mark?]...]`, each roll once, low die first; `mark` (`DT` `DP` `TG` or null) the cube decision a reply leaves us. `won: true`, with no `average` or `rolls`, where the play wins the game. `market` is a cube decision's market count, `[ply, decision, pass, too_good, gainers, [["<d1><d2>", pass, too_good, gainers]...]]`, counts out of 1296 and of each roll's 36. In the document: `{ply, roller, doubled, jacoby, beaver, won, average, rolls: [{dice, weight, equity, cube?}], market: {ply, decision, pass, too_good, gainers, rolls: [{dice, weight, pass, too_good, gainers}]} or null}` |
+| `dice_map_doubled` | a cube decision | as `dice_map`: the same rolls after a double and a take |
+
+A record of these keys a reader cannot read (another body version, or a
+language, author or drawing on it) stays in `annotations`; the writer passes it
+through, and refuses a decision that holds both such a record and the field.
 
 ### Conventions in the document's own annotations
 
@@ -297,6 +321,7 @@ program could show, and a plain key leaves room for v2 to adopt it.
 | block-provenance | what v2's block record states (producer, completeness, coverage, model name, identifier and digest, engine build, currency, cube efficiency, tables, dials, completion time, sources, a level beyond the labels) is in the v2 read-back only; v1 has no field for it |
 | block-currency | a block's `currency` equal to the match's default (match winning chances in a match, cubeful money in a money game) is not a key; match winning chances stated for a money game are written, and read back, as cubeful money |
 | cube-currency | a cube decision's `currency` equal to its block's, or match winning chances in a money game, is not written and reads back absent |
+| extras-4dp | a decision's `score_grid` and `dice_map` equities come back to four places, a grid's cells in score order |
 | coverage | `coverage` reads back ascending and without repeats, naming only plies that exist, plus every ply the block holds a decision for (6.5 makes a decision outside its coverage an error); a list naming no ply is no key |
 | level-resolved | a `level` reads back resolved against the tier above, every field it inherits stated; a tier cannot clear a field the tier above states except its rollout (J9), so a field it leaves out is inherited |
 | level-depth | a `level` that is what the labels (`eval_level`, `ply`) give, but for a preset that only names the depth (`3ply`), is not kept |

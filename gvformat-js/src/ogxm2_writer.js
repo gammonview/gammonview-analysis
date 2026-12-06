@@ -44,6 +44,7 @@
 // how the reader converts it back. A money block is cubeful money, written as
 // is.
 
+import { lowerExtras } from './decisionextras.js';
 import { frameKey, framePerspectiveIsWhite, mwcFrameInverse } from './basefill.js';
 import { DICE_TABLE } from './constants.js';
 import { _round_c, _crc32, _b64encode, _b64decode } from './binary.js';
@@ -2053,6 +2054,7 @@ export function _encode(ogxm) {
     doc = structuredClone(ogxm);
     _deriveOgids(doc);
   }
+  doc = lowerExtras(doc);
 
   const blocks = _blocks(doc);
   if (blocks.length > MAX_ANALYSES) {

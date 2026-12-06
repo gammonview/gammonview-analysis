@@ -129,6 +129,20 @@ const refuses = (doc) => { try { write_gvab(doc); return false; } catch (e) { re
   assert(refuses(mk((d) => { d.annotations = [{ value: 'a', key: 'x-k' }, { value: 'b', key: 'x-k' }]; })),
     'a (key, language) pair used twice on one target is refused');
   assert(refuses(mk((d) => { d.clock_info = { reserve_ms: -1 }; })), 'a negative clock is refused');
+  // A decision's score grid and dice maps (decisionextras.js): the field and
+  // the record it becomes, both held, and a map the codec cannot write.
+  const ext = (f) => { const d = structuredClone(docs.extras); f(d.games[0].plies[20].analysis); return d; };
+  assert(refuses(ext((a) => { a.annotations.push({ value: '2:{}', key: 'x-gammonview-scoregrid' }); })),
+    'a decision holding a score grid and its record both is refused');
+  assert(refuses(ext((a) => { a.dice_map.ply = 5; })), 'a dice map the codec cannot write is refused');
+{
+  const d = readGvab(write_gvab(docs.extras));
+  const a = d.games[0].plies[5].analysis;
+  assert(a.cube_decision.score_grid.length === 36 && a.cube_decision.dice_map.market.pass === 40
+    && a.alternatives[0].dice_map.rolls[1].cube === 'double_take' && a.alternatives[2].dice_map.won
+    && a.alternatives[1].annotations[0].value === '2:{}' && a.alternatives[1].dice_map === undefined,
+    'extras: the fields come back where they were, and a later version stays an annotation');
+}
   const many = mk((d) => { d.annotations = Array.from({ length: 4100 }, (_, i) => ({ value: 'n', key: `x-k${i}` })); });
   const big = mk((d) => { d.annotations = Array.from({ length: 70 }, (_, i) => ({ value: 'b'.repeat(4000), key: `x-k${i}` })); });
   for (const [label, d] of [['more than 4096 annotations', many], ['more than 256 KiB of annotations', big]]) {

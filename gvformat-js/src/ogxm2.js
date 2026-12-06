@@ -60,6 +60,7 @@
 // override, say) is read rather than refused -- the same leniency the v1
 // reader extends.
 
+import { liftExtras } from './decisionextras.js';
 import {
   GvabError, _deriveOgids, _attachBlocks, _evalFromProbs, _cubeActionLabel,
 } from './reader.js';
@@ -1986,6 +1987,7 @@ export function _readOgxm2(data, options) {
     }
   }
   _placeAnnotations(ogxm, plyAt, decoded, annos, altMaps, fallback);
+  for (const [, blockObj] of decoded) liftExtras(blockObj.values());
   _attachBlocks(ogxm, decoded, plyByKey);
   if (baseBlocks.length) ogxm._base_analyses = baseBlocks;
   // What the file holds that this document cannot: kept for the writer.

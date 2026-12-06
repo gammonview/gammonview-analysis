@@ -67,6 +67,7 @@ from .basefill import (
     _checker_is_decision, _cube_ply_is_decision, _trivial_cube, complete_base_block,
     frame_perspective_is_white, met_frame, mwc_frame,
 )
+from .decisionextras import lift_extras
 from .met import met_table
 from .binary import DICE_TABLE
 from .reader import (
@@ -2048,6 +2049,8 @@ def read_ogxm2(data: bytes, *, verify_crc: bool = True, derive_ogids: bool = Tru
         except ValueError as exc:
             raise GvabError("the annotations of ours are malformed") from exc
     _place_annotations(ogxm, games, ply_at, decoded, annos, alt_maps, fallback)
+    for _info, block_obj in decoded:
+        lift_extras(block_obj.values())
     _attach_blocks(ogxm, games, decoded, ply_by_key)
     ogxm["games"] = games
     if base_blocks:

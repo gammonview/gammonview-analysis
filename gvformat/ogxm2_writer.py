@@ -61,6 +61,7 @@ import zlib
 from datetime import datetime, timezone
 from urllib.parse import quote
 
+from .decisionextras import lower_extras
 from .met import met_table, stored_met
 from .basefill import frame_key, frame_perspective_is_white, mwc_frame_inverse
 from .binary import DICE_TABLE, _round_c
@@ -1900,6 +1901,7 @@ def _encode(ogxm: dict) -> _Parts:
            if p.get("action_id") is not None and p.get("action_id") not in _MARKERS):
         doc = copy.deepcopy(ogxm)
         _derive_ogids(doc)
+    doc = lower_extras(doc)
 
     blocks = _blocks(doc)
     if len(blocks) > MAX_ANALYSES:

@@ -13,6 +13,51 @@ when the repository was opened; they are kept because they record why things
 are the way they are — particularly the breaking changes and the measurements
 behind several design decisions. Dates are the tag dates.
 
+## Unreleased
+
+**A decision keeps its score grid and dice maps** *(added)*
+
+A decision's analysis may now hold `score_grid` (a cube decision read at every
+score from 7-away to 2-away), `dice_map` (a cube decision's 21 rolls with its
+market count, or the replies to one alternative) and `dice_map_doubled` (the
+rolls after a double and a take). Both codecs write them as `x-gammonview-`
+annotations on the decision or alternative and read them back into the
+fields, so a file opens with reads that took minutes to make. The layout is in
+the profile, "A decision's own reads". A reader before this keeps them as
+ordinary annotations and writes them back untouched.
+
+**`gvan-position` writes a `.gvap`, and draws the score grid** *(added)*
+
+`--out FILE.gvap` writes the position and its analysis as GammonView's
+position file, which its analyser opens; with `--grid [LEVEL]` the file keeps
+the score grid (3ply, or truncated2/truncated3 for SR+/SR++) and with `--dice`
+the dice maps. `--grid` alone prints the grid. The pieces are
+`gvanalysis.scoregrid` (the Python twin of `@gammonview/engine`'s
+`scoregrid.js`, cell for cell) and `gvanalysis.position.position_file`.
+
+**A position file in the codec** *(added)*
+
+`gvformat.position` and `@gammonview/gvformat`'s `position.js` build the
+document a `.gvap` holds -- the board, the invented games and doubles that
+carry the score and the cube, and the decision with its analysis -- and read
+the position back out of one (`document_position`). Until now only
+GammonView's site built one. The two are held to the same bytes by a shared
+fixture.
+
+**The Crawford game survives a position file** *(fixed)*
+
+v2 derives the Crawford game rather than storing it, as the first game at
+whose start a side is 1-away, so the order of the invented games decides it.
+They always put White's win first, which read a Crawford game with White
+1-away back as post-Crawford, and a post-Crawford one with Black 1-away as
+the Crawford game. They are now ordered to say what the position is.
+
+**The score grid in `@gammonview/engine`** *(added)*
+
+`@gammonview/engine` 1.3.0 adds `scoregrid.js`: a cube decision's grid read a
+row or a cell at a time, and the position at another score for an engine that
+takes a whole position.
+
 ## 3.8.1 — 2026-12-01
 
 **A play is found by its name under either order of the dice** *(fixed)*
