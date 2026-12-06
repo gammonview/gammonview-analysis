@@ -25,7 +25,8 @@ npm install @gammonview/engine @gammonview/gvformat
 modules read OGIDs, the match equity table and `.gvab` files through it. The
 engine itself needs nothing.
 
-The package holds the JavaScript (`src/engine.js`, `src/dicemap.js`, and the
+The package holds the JavaScript (`src/engine.js`, `src/dicemap.js`,
+`src/scoregrid.js`, and the
 analysis in `src/match.js`, `src/position.js` and `src/luck.js`) and the
 build it drives (`dist/`): two emscripten modules, the single-threaded one and
 the threaded one, the networks and the bearoff database, about 14 MB. A page
@@ -107,6 +108,28 @@ bare bgsage): exactly at 2-ply, and at 3-ply except where the trimmed search's
 cut to five plays drops the best play, which the test allows once a map and
 only in the roller's disfavour. Market losers are held to `market_losers`'
 counts exactly, at 2-ply.
+
+### The score grid
+
+`@gammonview/engine/scoregrid.js` reads one cube decision at every match score
+from 7-away to 2-away for each side, XG's score matrix: the board, the cube's
+value and its owner as they are, only the score moved, and no Crawford game.
+`score_grid_row(engine, ogid, away1, {ply})` is one row -- the doubler `away1`
+away against the taker at each of `GRID_AWAYS` -- each cell `no_double`,
+`double_take`, `double_pass` or `too_good` with its three equities, or `dead`
+where the cube already wins the doubler the match. A row at a time so a page
+can fill the grid in as it goes; the whole grid is about two seconds at 3-ply
+on one thread. `score_grid_available` and `score_grid_current` say whether a
+position has one and where its own score falls. A double already offered is
+read from the doubler's side, as `position_in_bgsage` reads it.
+
+`score_grid_cell(engine, ogid, away1, away2, {level})` reads one cell rolled
+out, at "truncated2" (SR+) or "truncated3" (SR++) -- the panel's cube
+upgrades -- so a page can upgrade the grid a cell at a time: on one thread
+about six seconds a cell at SR+ and twenty to thirty at SR++. For an engine
+that takes a whole position instead -- GammonView's desktop helper, through
+its relay -- `score_grid_position` writes the position at a cell's score and
+`cell_from_analysis` reads the cell back out of an `analyze_position` reply.
 
 ### Analysis
 

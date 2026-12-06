@@ -1,6 +1,6 @@
 {
   "name": "@gammonview/engine",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "bgsage compiled to WebAssembly, with its networks, giving native bgsage's numbers in a browser; the dice map over it; and gvanalysis's match, position and luck analysis ported to run on it.",
   "type": "module",
   "license": "MPL-2.0 AND MIT",
@@ -22,6 +22,7 @@
     "./match.js": "./src/match.js",
     "./position.js": "./src/position.js",
     "./luck.js": "./src/luck.js",
+    "./scoregrid.js": "./src/scoregrid.js",
     "./dist/*": "./dist/*"
   },
   "files": [
