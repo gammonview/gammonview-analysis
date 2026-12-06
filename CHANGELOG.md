@@ -15,6 +15,8 @@ behind several design decisions. Dates are the tag dates.
 
 ## Unreleased
 
+## 3.9.0 — 2026-12-06
+
 **A decision keeps its score grid and dice maps** *(added)*
 
 A decision's analysis may now hold `score_grid` (a cube decision read at every
