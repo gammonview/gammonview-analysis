@@ -589,7 +589,20 @@ def _cube(action) -> dict:
         "eval": _probs_to_eval(_probs(action.probs)),
         "eval_level": _normalize_eval_level(action.eval_level),
         "is_beaver": bool(getattr(action, "is_beaver", False)),
+        # A rollout's standard errors on the two cubeful equities it measures
+        # (a pass is a constant). Read-outs only: OGXM v2's cube decision has no
+        # field for them, so `analysis_block` does not carry them into a file.
+        **_cube_se(action),
     }
+
+
+def _cube_se(action) -> dict:
+    out = {}
+    for key, attr in (("no_double_se", "equity_nd_se"), ("double_take_se", "equity_dt_se")):
+        se = getattr(action, attr, None)
+        if se is not None:
+            out[key] = round(float(se), 4)
+    return out
 
 
 def _probs(p) -> list[float]:

@@ -29,7 +29,7 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_REPO_ROOT))
 
-from gvanalysis.position import EVAL_LEVELS, analyze_position, parse_position_id
+from gvanalysis.position import EVAL_LEVELS, analysis_block, analyze_position, parse_position_id
 
 _checks = 0
 _failures: list[str] = []
@@ -213,6 +213,18 @@ def main() -> int:
     alt_levels = {a["eval_level"] for a in trunc["alternatives"]}
     check(alt_levels <= {"rollout", "1ply"} and "rollout" in alt_levels,
           f"each alternative says how it was evaluated (got {sorted(alt_levels)})")
+
+    print("9c. a rolled-out cube decision carries its standard errors")
+    rolled = analyze_position(
+        "XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:3:0:10", level="truncated2")
+    check(rolled["kind"] == "cube" and rolled["cube"].get("no_double_se", 0) > 0
+          and rolled["cube"].get("double_take_se", 0) > 0,
+          "no-double and double/take each come with a standard error")
+    flat = analyze_position(
+        "XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:3:0:10", level="3ply")
+    check("no_double_se" not in flat["cube"], "a ply search has none to give")
+    check("no_double_se" not in analysis_block(rolled)["analysis"],
+          "and a position file does not carry them: v2's cube has no field")
 
     print("10. max_alternatives bounds a big move list")
     # A bear-in double can have ~99 legal plays; no panel shows them all.
