@@ -284,6 +284,17 @@ def extras() -> dict:
     return B.settled(doc)
 
 
+def rollout_se() -> dict:
+    """A rolled-out cube decision's standard errors (``rollout_se`` in
+    ``gvformat/decisionextras.py``): both on a double, one alone on a dice
+    ply's cube decision."""
+    doc = B.settled(B.golden(B.MONEY))
+    plies = doc["games"][0]["plies"]
+    plies[5]["analysis"]["cube_decision"]["rollout_se"] = {"no_double": 0.0071}
+    plies[20]["analysis"]["rollout_se"] = {"no_double": 0.0051, "double_take": 0.0123}
+    return B.settled(doc)
+
+
 def all_cases() -> dict[str, dict]:
     return {
         "clock-video": clock_video(),
@@ -296,6 +307,7 @@ def all_cases() -> dict[str, dict]:
         "video-dropped-mark": video_dropped_mark()[0],
         "clock-gap": clock_gap()[0],
         "extras": extras(),
+        "rollout-se": rollout_se(),
     }
 
 
@@ -323,6 +335,9 @@ def errors() -> dict[str, dict]:
     doc = extras()
     doc["games"][0]["plies"][20]["analysis"]["dice_map"]["ply"] = 5
     out["extras-unwritable"] = doc
+    doc = rollout_se()
+    doc["games"][0]["plies"][20]["analysis"]["rollout_se"] = {"no_double": -0.01}
+    out["rollout-se-negative"] = doc
     return out
 
 

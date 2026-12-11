@@ -15,6 +15,16 @@ behind several design decisions. Dates are the tag dates.
 
 ## Unreleased
 
+**A cube rollout keeps its standard errors** *(added)*
+
+`analyze_position` now returns `no_double_se` and `double_take_se` on a
+rolled-out cube decision (a full rollout, or SR+ and deeper), as it already
+returned `se` on a rolled-out move. A cube decision's analysis may hold them
+as `rollout_se: {no_double, double_take}`, which both codecs write as an
+`x-gammonview-rollout-se` annotation and read back into the field. v2 stores a
+move's standard error (an alternative's `rollout_se`) but has no field for a
+cube decision's; the layout is in the profile, "A decision's own reads".
+
 ## 3.9.0 — 2026-12-06
 
 **A decision keeps its score grid and dice maps** *(added)*

@@ -238,6 +238,7 @@ holds is split over `key`, `key~1`, `key~2`, ... and joined in that order.
 | `x-gammonview-scoregrid` | decision (cube) | a decision's `score_grid` (*A decision's own reads*, below) |
 | `x-gammonview-dicemap` | decision (cube) or alternative | a decision's or an alternative's `dice_map` |
 | `x-gammonview-dicemap.doubled` | decision (cube) | a decision's `dice_map_doubled` |
+| `x-gammonview-rollout-se` | decision (cube) | a rolled-out cube decision's `rollout_se` |
 
 Labels in `level=` and `luck=` are percent-encoded except for letters, digits
 and ` +-_./()`.
@@ -257,7 +258,7 @@ decisions where the document says otherwise, each as its `ply_ref` and a letter:
 
 ### A decision's own reads
 
-Three fields of a decision hold engine reads about it that take seconds to
+Four fields of a decision hold engine reads about it that take seconds to
 minutes to make, kept so a file opens with them rather than reading them again.
 Each is an `ANNO` record of ours at decision or alternative scope, written and
 placed as the document's own annotations at those scopes are (an alternative's
@@ -271,6 +272,7 @@ places.
 | `score_grid` | a cube decision (the analysis object, `cube_decision` or `missed_double`) | `{"cells": [...]}`: the decision read at other match scores, the board and cube as they are. Each cell `[away1, away2, action, nd, dt, dp, level]`, ascending by `away1` then `away2`, the doubler `away1` away; `action` one of `ND` `DT` `DP` `TG`; equities the doubler's, normalized; `level` `3ply`, `truncated2` or `truncated3`. `[away1, away2, null, level]` where the cube already wins the doubler the match. In the document a cell is `{away1, away2, dead, action, nd, dt, dp, level}`, `action` spelled `no_double`, `double_take`, `double_pass`, `too_good` |
 | `dice_map` | a cube decision, or an alternative | `{ply, roller, doubled, rules, won?, average, rolls, market?}`: the 21 rolls' equities after the best play at `ply` (1 to 4), a cube decision's own rolls (`roller` `mover`) or the opponent's replies to that play (`opponent`). `rules` holds `j` and `b` for the money rules it was read under. `rolls` is `[["<d1><d2>", equity, mark?]...]`, each roll once, low die first; `mark` (`DT` `DP` `TG` or null) the cube decision a reply leaves us. `won: true`, with no `average` or `rolls`, where the play wins the game. `market` is a cube decision's market count, `[ply, decision, pass, too_good, gainers, [["<d1><d2>", pass, too_good, gainers]...]]`, counts out of 1296 and of each roll's 36. In the document: `{ply, roller, doubled, jacoby, beaver, won, average, rolls: [{dice, weight, equity, cube?}], market: {ply, decision, pass, too_good, gainers, rolls: [{dice, weight, pass, too_good, gainers}]} or null}` |
 | `dice_map_doubled` | a cube decision | as `dice_map`: the same rolls after a double and a take |
+| `rollout_se` | a cube decision | `{"nd": se, "dt": se}`, either alone allowed: the standard errors of a rolled-out `no_double_equity` and `double_take_equity`, normalized like them, none negative. v2 has `rollout_se` on an alternative (7.2) and nothing on a cube decision; an alternative's stays v2's own field. In the document: `{no_double, double_take}` |
 
 A record of these keys a reader cannot read (another body version, or a
 language, author or drawing on it) stays in `annotations`; the writer passes it

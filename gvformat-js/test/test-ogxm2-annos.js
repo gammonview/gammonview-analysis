@@ -135,6 +135,9 @@ const refuses = (doc) => { try { write_gvab(doc); return false; } catch (e) { re
   assert(refuses(ext((a) => { a.annotations.push({ value: '2:{}', key: 'x-gammonview-scoregrid' }); })),
     'a decision holding a score grid and its record both is refused');
   assert(refuses(ext((a) => { a.dice_map.ply = 5; })), 'a dice map the codec cannot write is refused');
+  const se = structuredClone(docs['rollout-se']);
+  se.games[0].plies[20].analysis.rollout_se = { no_double: -0.01 };
+  assert(refuses(se), "a cube's negative standard error is refused");
 {
   const d = readGvab(write_gvab(docs.extras));
   const a = d.games[0].plies[5].analysis;
@@ -142,6 +145,14 @@ const refuses = (doc) => { try { write_gvab(doc); return false; } catch (e) { re
     && a.alternatives[0].dice_map.rolls[1].cube === 'double_take' && a.alternatives[2].dice_map.won
     && a.alternatives[1].annotations[0].value === '2:{}' && a.alternatives[1].dice_map === undefined,
     'extras: the fields come back where they were, and a later version stays an annotation');
+}
+{
+  const d = readGvab(write_gvab(docs['rollout-se']));
+  const [dice, dbl] = [d.games[0].plies[5].analysis.cube_decision, d.games[0].plies[20].analysis];
+  assert(dice.rollout_se.no_double === 0.0071 && !('double_take' in dice.rollout_se)
+    && dbl.rollout_se.no_double === 0.0051 && dbl.rollout_se.double_take === 0.0123
+    && dice.annotations === undefined && dbl.annotations === undefined,
+    "rollout-se: a cube's standard errors come back as the field, and leave no annotation behind");
 }
   const many = mk((d) => { d.annotations = Array.from({ length: 4100 }, (_, i) => ({ value: 'n', key: `x-k${i}` })); });
   const big = mk((d) => { d.annotations = Array.from({ length: 70 }, (_, i) => ({ value: 'b'.repeat(4000), key: `x-k${i}` })); });

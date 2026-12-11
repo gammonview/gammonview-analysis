@@ -13,12 +13,15 @@
 //   analysis.dice_map          the mover's 21 rolls (a cube decision), with
 //                              its market count in `market`
 //   analysis.dice_map_doubled  the same rolls after a double and a take
+//   analysis.rollout_se        a rolled-out cube decision's standard errors,
+//                              `{no_double, double_take}` (an alternative's
+//                              `rollout_se` is v2's own field and is not this)
 //   alternative.dice_map       the opponent's replies to that play
 //
 // On the wire (profile, "Values of ours on a decision") each is an `ANNO`
 // record of ours at decision or alternative scope, keyed
-// `x-gammonview-scoregrid`, `x-gammonview-dicemap` and
-// `x-gammonview-dicemap.doubled`, its value `1:` and compact JSON. They ride
+// `x-gammonview-scoregrid`, `x-gammonview-dicemap`,
+// `x-gammonview-dicemap.doubled` and `x-gammonview-rollout-se`, its value `1:` and compact JSON. They ride
 // the document's own annotation machinery -- placement, an alternative's
 // place in DECS, the fallback for what ANNO cannot address -- so this module
 // only turns fields into records before a write (`lowerExtras`) and records
@@ -32,6 +35,7 @@
 export const SCORE_GRID_KEY = 'x-gammonview-scoregrid';
 export const DICE_MAP_KEY = 'x-gammonview-dicemap';
 export const DICE_MAP_DOUBLED_KEY = 'x-gammonview-dicemap.doubled';
+export const ROLLOUT_SE_KEY = 'x-gammonview-rollout-se';
 const VERSION = '1:';
 
 /** Field on a decision -> its key. An alternative holds only `dice_map`. */
@@ -39,6 +43,7 @@ const DECISION_FIELDS = [
   ['score_grid', SCORE_GRID_KEY],
   ['dice_map', DICE_MAP_KEY],
   ['dice_map_doubled', DICE_MAP_DOUBLED_KEY],
+  ['rollout_se', ROLLOUT_SE_KEY],
 ];
 const ALTERNATIVE_FIELDS = [['dice_map', DICE_MAP_KEY]];
 
@@ -195,8 +200,40 @@ export function decodeDiceMap(value) {
   return map;
 }
 
-const ENCODE = { score_grid: encodeScoreGrid, dice_map: encodeDiceMap, dice_map_doubled: encodeDiceMap };
-const DECODE = { score_grid: decodeScoreGrid, dice_map: decodeDiceMap, dice_map_doubled: decodeDiceMap };
+// ---------------------------------------------------------------------------
+// A cube rollout's standard errors
+// ---------------------------------------------------------------------------
+
+const SE = [['no_double', 'nd'], ['double_take', 'dt']];
+
+/** A cube decision's standard errors as a record value: `{nd?, dt?}`, at least
+ *  one, each a finite equity no less than zero. */
+export function encodeRolloutSe(se) {
+  if (!isObj(se)) fail("a cube's standard errors");
+  const b = {};
+  for (const [field, short] of SE) {
+    const v = se[field];
+    if (v === undefined || v === null) continue;
+    if (!num(v) || v < 0) fail("a cube's standard errors");
+    b[short] = r4(v);
+  }
+  if (!Object.keys(b).length) fail("a cube's standard errors");
+  return VERSION + JSON.stringify(b);
+}
+
+/** A cube decision's standard errors as the field holds them, or null if the
+ *  value is not one this reads. */
+export function decodeRolloutSe(value) {
+  const b = body(value);
+  if (!isObj(b) || !Object.keys(b).length || Object.keys(b).some((k) => k !== 'nd' && k !== 'dt')) return null;
+  if (!Object.values(b).every((v) => num(v) && v >= 0)) return null;
+  const out = {};
+  for (const [field, short] of SE) if (short in b) out[field] = b[short];
+  return out;
+}
+
+const ENCODE = { score_grid: encodeScoreGrid, dice_map: encodeDiceMap, dice_map_doubled: encodeDiceMap, rollout_se: encodeRolloutSe };
+const DECODE = { score_grid: decodeScoreGrid, dice_map: decodeDiceMap, dice_map_doubled: decodeDiceMap, rollout_se: decodeRolloutSe };
 
 // ---------------------------------------------------------------------------
 // Fields <-> records

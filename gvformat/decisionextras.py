@@ -15,12 +15,16 @@ analysis object:
     the mover's 21 rolls (a cube decision), with its market count in ``market``
 ``analysis["dice_map_doubled"]``
     the same rolls after a double and a take
+``analysis["rollout_se"]``
+    a rolled-out cube decision's standard errors, ``{no_double, double_take}``
+    (an alternative's ``rollout_se`` is v2's own field and is not this)
 ``alternative["dice_map"]``
     the opponent's replies to that play
 
 On the wire (profile, "Values of ours on a decision") each is an ``ANNO`` record
 of ours at decision or alternative scope, keyed ``x-gammonview-scoregrid``,
-``x-gammonview-dicemap`` and ``x-gammonview-dicemap.doubled``, its value ``1:``
+``x-gammonview-dicemap``, ``x-gammonview-dicemap.doubled`` and
+``x-gammonview-rollout-se``, its value ``1:``
 and compact JSON. They ride the document's own annotation machinery, so this
 module only turns fields into records before a write (:func:`lower_extras`) and
 records back into fields after a read (:func:`lift_extras`). Equities come back
@@ -41,12 +45,14 @@ import math
 SCORE_GRID_KEY = "x-gammonview-scoregrid"
 DICE_MAP_KEY = "x-gammonview-dicemap"
 DICE_MAP_DOUBLED_KEY = "x-gammonview-dicemap.doubled"
+ROLLOUT_SE_KEY = "x-gammonview-rollout-se"
 _VERSION = "1:"
 
 _DECISION_FIELDS = (
     ("score_grid", SCORE_GRID_KEY),
     ("dice_map", DICE_MAP_KEY),
     ("dice_map_doubled", DICE_MAP_DOUBLED_KEY),
+    ("rollout_se", ROLLOUT_SE_KEY),
 )
 _ALTERNATIVE_FIELDS = (("dice_map", DICE_MAP_KEY),)
 
@@ -246,8 +252,44 @@ def decode_dice_map(value):
     return out
 
 
-_ENCODE = {"score_grid": encode_score_grid, "dice_map": encode_dice_map, "dice_map_doubled": encode_dice_map}
-_DECODE = {"score_grid": decode_score_grid, "dice_map": decode_dice_map, "dice_map_doubled": decode_dice_map}
+# --- a cube rollout's standard errors ---------------------------------------
+
+_SE = (("no_double", "nd"), ("double_take", "dt"))
+
+
+def encode_rollout_se(se) -> str:
+    """A cube decision's standard errors as a record value: ``{nd?, dt?}``,
+    at least one, each a finite equity no less than zero."""
+    if not isinstance(se, dict):
+        _fail("a cube's standard errors")
+    b = {}
+    for field, short in _SE:
+        v = se.get(field)
+        if v is None:
+            continue
+        if not _num(v) or v < 0:
+            _fail("a cube's standard errors")
+        b[short] = _r4(v)
+    if not b:
+        _fail("a cube's standard errors")
+    return _dumps(b)
+
+
+def decode_rollout_se(value):
+    """A cube decision's standard errors as the field holds them, or None if
+    the value is not one this reads."""
+    b = _body(value)
+    if not isinstance(b, dict) or not b or set(b) - {"nd", "dt"}:
+        return None
+    if not all(_num(v) and v >= 0 for v in b.values()):
+        return None
+    return {field: b[short] for field, short in _SE if short in b}
+
+
+_ENCODE = {"score_grid": encode_score_grid, "dice_map": encode_dice_map, "dice_map_doubled": encode_dice_map,
+           "rollout_se": encode_rollout_se}
+_DECODE = {"score_grid": decode_score_grid, "dice_map": decode_dice_map, "dice_map_doubled": decode_dice_map,
+           "rollout_se": decode_rollout_se}
 
 
 # --- fields <-> records -----------------------------------------------------
