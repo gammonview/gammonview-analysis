@@ -385,6 +385,21 @@ def analyze_position(
             **match_kwargs, **progress_kwargs)
         result["alternatives"] = _alternatives(
             state, played.moves[:max_alternatives])
+    elif level == "rollout" and hasattr(analyzer, "set_seed"):
+        # A full rollout of a cube decision runs until the decision is settled
+        # (`cubesettle`): one 1296-game rollout leaves most doubles open.
+        from .cubesettle import settled_cube_action
+
+        run = settled_cube_action(
+            analyzer, state.board, **match_kwargs,
+            on_progress=(None if on_progress is None
+                         else lambda done, total: on_progress(done, total, "trials")))
+        cube = _cube(run.action)
+        cube["games"] = run.games
+        cube["settled"] = run.settled
+        if run.double_gap_se is not None:
+            cube["double_gap_se"] = round(float(run.double_gap_se), 4)
+        result["cube"] = cube
     else:
         result["cube"] = _cube(analyzer.cube_action(
             state.board, **match_kwargs, **progress_kwargs))
@@ -598,7 +613,8 @@ def _cube(action) -> dict:
 
 def _cube_se(action) -> dict:
     out = {}
-    for key, attr in (("no_double_se", "equity_nd_se"), ("double_take_se", "equity_dt_se")):
+    for key, attr in (("no_double_se", "equity_nd_se"), ("double_take_se", "equity_dt_se"),
+                      ("double_gap_se", "equity_double_gap_se")):
         se = getattr(action, attr, None)
         if se is not None:
             out[key] = round(float(se), 4)
