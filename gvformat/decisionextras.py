@@ -16,7 +16,9 @@ analysis object:
 ``analysis["dice_map_doubled"]``
     the same rolls after a double and a take
 ``analysis["rollout_se"]``
-    a rolled-out cube decision's standard errors, ``{no_double, double_take}``
+    a rolled-out cube decision's standard errors, ``{no_double, double_take,
+    double_gap}``: the last of double/take minus no double, the doubling
+    question's own (each optional, at least one)
     (an alternative's ``rollout_se`` is v2's own field and is not this)
 ``alternative["dice_map"]``
     the opponent's replies to that play
@@ -254,11 +256,11 @@ def decode_dice_map(value):
 
 # --- a cube rollout's standard errors ---------------------------------------
 
-_SE = (("no_double", "nd"), ("double_take", "dt"))
+_SE = (("no_double", "nd"), ("double_take", "dt"), ("double_gap", "dg"))
 
 
 def encode_rollout_se(se) -> str:
-    """A cube decision's standard errors as a record value: ``{nd?, dt?}``,
+    """A cube decision's standard errors as a record value: ``{nd?, dt?, dg?}``,
     at least one, each a finite equity no less than zero."""
     if not isinstance(se, dict):
         _fail("a cube's standard errors")
@@ -279,7 +281,7 @@ def decode_rollout_se(value):
     """A cube decision's standard errors as the field holds them, or None if
     the value is not one this reads."""
     b = _body(value)
-    if not isinstance(b, dict) or not b or set(b) - {"nd", "dt"}:
+    if not isinstance(b, dict) or not b or set(b) - {"nd", "dt", "dg"}:
         return None
     if not all(_num(v) and v >= 0 for v in b.values()):
         return None

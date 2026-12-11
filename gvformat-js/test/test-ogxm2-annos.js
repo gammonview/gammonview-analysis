@@ -151,6 +151,7 @@ const refuses = (doc) => { try { write_gvab(doc); return false; } catch (e) { re
   const [dice, dbl] = [d.games[0].plies[5].analysis.cube_decision, d.games[0].plies[20].analysis];
   assert(dice.rollout_se.no_double === 0.0071 && !('double_take' in dice.rollout_se)
     && dbl.rollout_se.no_double === 0.0051 && dbl.rollout_se.double_take === 0.0123
+    && dbl.rollout_se.double_gap === 0.0017
     && dice.annotations === undefined && dbl.annotations === undefined,
     "rollout-se: a cube's standard errors come back as the field, and leave no annotation behind");
 }

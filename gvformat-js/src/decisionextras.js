@@ -14,7 +14,8 @@
 //                              its market count in `market`
 //   analysis.dice_map_doubled  the same rolls after a double and a take
 //   analysis.rollout_se        a rolled-out cube decision's standard errors,
-//                              `{no_double, double_take}` (an alternative's
+//                              `{no_double, double_take, double_gap}`, the
+//                              last the doubling question's own (an alternative's
 //                              `rollout_se` is v2's own field and is not this)
 //   alternative.dice_map       the opponent's replies to that play
 //
@@ -204,9 +205,9 @@ export function decodeDiceMap(value) {
 // A cube rollout's standard errors
 // ---------------------------------------------------------------------------
 
-const SE = [['no_double', 'nd'], ['double_take', 'dt']];
+const SE = [['no_double', 'nd'], ['double_take', 'dt'], ['double_gap', 'dg']];
 
-/** A cube decision's standard errors as a record value: `{nd?, dt?}`, at least
+/** A cube decision's standard errors as a record value: `{nd?, dt?, dg?}`, at least
  *  one, each a finite equity no less than zero. */
 export function encodeRolloutSe(se) {
   if (!isObj(se)) fail("a cube's standard errors");
@@ -225,7 +226,7 @@ export function encodeRolloutSe(se) {
  *  value is not one this reads. */
 export function decodeRolloutSe(value) {
   const b = body(value);
-  if (!isObj(b) || !Object.keys(b).length || Object.keys(b).some((k) => k !== 'nd' && k !== 'dt')) return null;
+  if (!isObj(b) || !Object.keys(b).length || Object.keys(b).some((k) => !['nd', 'dt', 'dg'].includes(k))) return null;
   if (!Object.values(b).every((v) => num(v) && v >= 0)) return null;
   const out = {};
   for (const [field, short] of SE) if (short in b) out[field] = b[short];

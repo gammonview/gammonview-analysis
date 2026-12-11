@@ -291,7 +291,7 @@ def rollout_se() -> dict:
     doc = B.settled(B.golden(B.MONEY))
     plies = doc["games"][0]["plies"]
     plies[5]["analysis"]["cube_decision"]["rollout_se"] = {"no_double": 0.0071}
-    plies[20]["analysis"]["rollout_se"] = {"no_double": 0.0051, "double_take": 0.0123}
+    plies[20]["analysis"]["rollout_se"] = {"no_double": 0.0051, "double_take": 0.0123, "double_gap": 0.0017}
     return B.settled(doc)
 
 
