@@ -119,6 +119,12 @@ r = settled_cube_action(an, [0] * 26)
 check(an.calls == [FIRST_SEED] and not r.action.should_double,
       "5. an engine verdict the plain rule disagrees with stands, after one rollout")
 
+# -- 5b. A dead cube: No Double and Double/Take identical -----------------------
+an = FakeAnalyzer(lambda s: batch(-0.3687, -0.3687))
+r = settled_cube_action(an, [0] * 26)
+check(an.calls == [FIRST_SEED] and r.settled,
+      "5b. a cube that changes nothing (ND == DT) is settled at once, not run to the cap")
+
 # -- 6. Progress counts games against the cap ----------------------------------
 seen = []
 an = FakeAnalyzer(lambda s: batch(*vals[s]))

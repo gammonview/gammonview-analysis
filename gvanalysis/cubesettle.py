@@ -46,6 +46,8 @@ import math
 BATCH_GAMES = 1296
 MAX_BATCHES = 4
 FIRST_SEED = 42
+# Below the fourth decimal the equities are stored to.
+_TIE = 5e-5
 
 @dataclasses.dataclass
 class Settled:
@@ -127,6 +129,11 @@ def _settled(a, gap_se) -> bool:
         return False
     if dt > dp:                       # a pass: double vs no double is DP vs ND
         return abs(dp - nd) > 2.0 * a.equity_nd_se
+    # No Double and Double/Take equal to the last digit: the cube changes
+    # nothing here (a score where it is dead), so either is right, and no
+    # number of games would separate them.
+    if abs(dt - nd) < _TIE:
+        return True
     if gap_se is None:
         gap_se = math.hypot(a.equity_nd_se, a.equity_dt_se)
     return abs(dt - nd) > 2.0 * gap_se
