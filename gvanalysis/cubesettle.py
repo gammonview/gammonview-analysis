@@ -19,17 +19,19 @@ decision are settled or the cap is reached:
 "Settled" is a margin beyond two standard errors. The doubling gap's own SE
 needs care: No Double and Double/Take are scored on the same games, so it is far
 smaller than the two SEs combined, and only an engine that reports it
-(``equity_double_gap_se``) gives it per batch. Without that it is measured from
-how much the gap moves between batches, which takes a few batches to trust; a
-Student-t multiplier stands in for 2 until then, and before four batches the
-independent combination -- larger than the truth, so it only ever keeps going --
-is used.
+(``equity_double_gap_se``) gives it. Without that the two SEs are combined as
+if independent -- larger than the truth, so it only ever keeps going. That is
+the same rule a reader applies to the saved SEs to call a decision close, so
+what this reports as unsettled and what the reader marks agree.
 
 Batches are seeded 42, 43, ..., so a rollout is repeatable, and the first batch
 is exactly the single rollout this replaces.
 
 Over those 600 doubles a cap of 4 batches (5184 games) settles 90%, for about
 1.4x the games of a single rollout on average: clear decisions stop after one.
+Those figures judge double/no double by the gap's own SE; with the two SEs
+combined instead, as on a bgsage that does not report it, one batch settles 76%
+and four 84%, for about 1.6x the games.
 Higher caps buy little (16 batches: 94%) and their worst cases run to minutes,
 against a relay that waits ten for a rollout. The SEs bgsage reports are, if
 anything, cautious: across seeds the real spread was about 0.75 of them, since
@@ -40,20 +42,10 @@ from __future__ import annotations
 
 import dataclasses
 import math
-import statistics
 
 BATCH_GAMES = 1296
 MAX_BATCHES = 4
 FIRST_SEED = 42
-
-# Two-sided 95% Student-t quantiles by degrees of freedom (batches - 1).
-_T95 = (12.71, 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23, 2.20, 2.18, 2.16, 2.14, 2.13)
-
-
-def _t95(batches: int) -> float:
-    df = batches - 1
-    return _T95[df - 1] if 1 <= df <= len(_T95) else 2.0
-
 
 @dataclasses.dataclass
 class Settled:
@@ -74,9 +66,9 @@ def _decides(a) -> bool:
     return bool(a.should_double) == (min(dt, dp) > nd) and bool(a.should_take) == (dt <= dp)
 
 
-def _combine(batches: list) -> tuple[object, float | None, bool]:
-    """The batches' average, its SEs, and the gap's SE with whether it is
-    trustworthy enough to stop on."""
+def _combine(batches: list) -> tuple[object, float | None]:
+    """The batches' average, with its SEs, and the gap's SE where the engine
+    reports one."""
     n = len(batches)
     mean = lambda f: sum(f(b) for b in batches) / n                       # noqa: E731
     pooled = lambda f: math.sqrt(sum(f(b) ** 2 for b in batches)) / n    # noqa: E731
@@ -94,11 +86,8 @@ def _combine(batches: list) -> tuple[object, float | None, bool]:
         equity_nd_se=nd_se, equity_dt_se=dt_se)
     reported = [getattr(b, "equity_double_gap_se", None) for b in batches]
     if all(r is not None for r in reported):
-        return action, math.sqrt(sum(r * r for r in reported)) / n, True
-    if n >= 4:
-        gaps = [b.equity_dt - b.equity_nd for b in batches]
-        return action, statistics.stdev(gaps) / math.sqrt(n), True
-    return action, None, False
+        return action, math.sqrt(sum(r * r for r in reported)) / n
+    return action, None
 
 
 def settled_cube_action(analyzer, board, *, max_batches: int = MAX_BATCHES,
@@ -122,25 +111,22 @@ def settled_cube_action(analyzer, board, *, max_batches: int = MAX_BATCHES,
             batches.append(analyzer.cube_action(board, **kw))
             if len(batches) == 1 and not _decides(batches[0]):
                 return Settled(batches[0], BATCH_GAMES, True, None)
-            action, gap_se, trusted = _combine(batches)
-            engine_gap = all(getattr(x, "equity_double_gap_se", None) is not None for x in batches)
-            done = _settled(action, gap_se, trusted, engine_gap, len(batches))
+            action, gap_se = _combine(batches)
+            done = _settled(action, gap_se)
             if done or len(batches) >= max_batches:
                 if on_progress is not None:
                     on_progress(total, total)
-                return Settled(action, len(batches) * BATCH_GAMES, done, gap_se if trusted else None)
+                return Settled(action, len(batches) * BATCH_GAMES, done, gap_se)
     finally:
         analyzer.set_seed(FIRST_SEED)
 
 
-def _settled(a, gap_se, trusted: bool, engine_gap: bool, batches: int) -> bool:
+def _settled(a, gap_se) -> bool:
     nd, dt, dp = a.equity_nd, a.equity_dt, a.equity_dp
     if abs(dp - dt) <= 2.0 * a.equity_dt_se:
         return False
     if dt > dp:                       # a pass: double vs no double is DP vs ND
         return abs(dp - nd) > 2.0 * a.equity_nd_se
-    if not trusted:
-        return abs(dt - nd) > 2.0 * math.hypot(a.equity_nd_se, a.equity_dt_se)
-    # A gap SE measured from the batches' own spread is itself an estimate.
-    k = 2.0 if engine_gap else _t95(batches)
-    return abs(dt - nd) > k * gap_se
+    if gap_se is None:
+        gap_se = math.hypot(a.equity_nd_se, a.equity_dt_se)
+    return abs(dt - nd) > 2.0 * gap_se

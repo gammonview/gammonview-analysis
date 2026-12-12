@@ -21,9 +21,10 @@ behind several design decisions. Dates are the tag dates.
 seeded batches of 1296 games (seeds 42, 43, ...) until both the take and the
 double are decided by more than two standard errors, up to 4 batches
 (`gvanalysis.cubesettle`). Clear decisions stop after one batch, as before. The
-cube gains `games` and `settled`, and `double_gap_se` when it is known. On 600
-doubles from match play one batch settled 83%, four 90%, for about 1.4x the
-games on average.
+cube gains `games` and `settled`, and `double_gap_se` when the engine reports
+it. On 600 doubles from match play one batch settled 83%, four 90%, for about
+1.4x the games on average, judged by the doubling gap's own SE; with the two SEs
+combined, as on a bgsage without it, 76% and 84%, for about 1.6x.
 
 **A cube rollout keeps its standard errors** *(added)*
 
