@@ -15,6 +15,8 @@ behind several design decisions. Dates are the tag dates.
 
 ## Unreleased
 
+## 3.10.0 — 2026-12-12
+
 **A full cube rollout runs until the decision is settled** *(changed)*
 
 `analyze_position` at the `rollout` level now rolls a cube decision out in
