@@ -38,6 +38,10 @@ which both codecs write as an
 move's standard error (an alternative's `rollout_se`) but has no field for a
 cube decision's; the layout is in the profile, "A decision's own reads".
 
+`@gammonview/engine`'s `position.js` returns them too, on a cube read in the
+browser at SR+ or SR++, as `analyze_position` does; the parity test checks the
+two agree.
+
 ## 3.9.0 — 2026-12-06
 
 **A decision keeps its score grid and dice maps** *(added)*

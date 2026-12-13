@@ -204,10 +204,25 @@ export function position_in_bgsage(engine, position_id, {
             // "rollout", as the service says for 2T and 3T alike.
             eval_level: rollout ? "rollout" : level_of(answer.eval_level),
             is_beaver: Boolean(answer.is_beaver),
+            // A rollout's standard errors, as `_cube_se` reports them (the
+            // engine here reports no doubling-gap SE, so that one never shows).
+            ...cube_se(answer),
         };
     }
     reply.elapsed = round4((Date.now() - started) / 1000);
     return reply;
+}
+
+/** `_cube_se`: a rollout's standard errors on the two cubeful equities it
+ *  measures, where the engine gave them; nothing for an n-ply read. */
+function cube_se(answer) {
+    const out = {};
+    for (const [key, field] of [["no_double_se", "equity_nd_se"], ["double_take_se", "equity_dt_se"],
+                                ["double_gap_se", "equity_double_gap_se"]]) {
+        const se = answer[field];
+        if (se != null) out[key] = round4(Number(se));
+    }
+    return out;
 }
 
 /**

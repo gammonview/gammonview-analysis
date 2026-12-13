@@ -152,6 +152,11 @@ fixture.upgrades.cubes.forEach(({ ogid, expected }, i) => {
         for (const k of ["no_double_equity", "double_take_equity", "double_pass_equity"]) {
             assert.ok(Math.abs(got.cube[k] - expected.cube[k]) < EPS, k);
         }
+        // A rollout's standard errors come back as the service's do.
+        for (const k of ["no_double_se", "double_take_se"]) {
+            assert.ok(expected.cube[k] != null, `fixture has ${k}`);
+            assert.ok(Math.abs(got.cube[k] - expected.cube[k]) < EPS, k);
+        }
     });
 });
 
