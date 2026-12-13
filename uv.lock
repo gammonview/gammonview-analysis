@@ -9,35 +9,35 @@ resolution-markers = [
 
 [[package]]
 name = "bgsage"
-version = "2.0.20260907"
+version = "2.2.20261202"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0c/bf/7614ef5049f04e0ffd22aa2633107bc1498a2917b8a2ec4fe4faab37d2a8/bgsage-2.0.20260907.tar.gz", hash = "sha256:260f9015e9acd88d9147a2272029f5f3a7494cc3bd1e8143bc0c12700127eaf3", size = 10908145, upload-time = "2026-09-08T00:17:38.338Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/fb/a656b42801926d97c157190c3d734c6baae23acde655bf20c9edd1598e26/bgsage-2.2.20261202.tar.gz", hash = "sha256:e56f8bfab6c3e7d10ee3558c929e5d5f90ed3b20b7e742df9dbf8fa1583f7a53", size = 13580553, upload-time = "2026-12-02T18:50:44.807Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e0/5a/d0b886f5a2daa580e3dc851f265ed4b1776033927967595adc31556e5c3a/bgsage-2.0.20260907-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:42f927822f11aa0872608d422df2e1df82a51a9d13d16b23494c3b20c4ee5389", size = 11237292, upload-time = "2026-09-08T00:16:43.001Z" },
-    { url = "https://files.pythonhosted.org/packages/68/3e/6ada273678dfa752d7a17a37b70933d09559ef0f8e7421d4391d66590afb/bgsage-2.0.20260907-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:ea8dfc84dc2e655f7bb8fd55242aabe960fe9796802c1863a5e2ab698c0e9ea3", size = 11182913, upload-time = "2026-09-08T00:16:45.775Z" },
-    { url = "https://files.pythonhosted.org/packages/81/be/08beaf38e70f5c2e888f654f5dcc18ffe50b21bc63215afd6727b91f5e6f/bgsage-2.0.20260907-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:36add5e9578677235bae95ad13f070207ae27f7f59ce2d36d34c56fd480396f2", size = 11486605, upload-time = "2026-09-08T00:16:48.106Z" },
-    { url = "https://files.pythonhosted.org/packages/20/c1/52cca274af5ada9e3253db8329ab6baf51c7098f9468fb766b4b274ad3a4/bgsage-2.0.20260907-cp310-cp310-win_amd64.whl", hash = "sha256:6e1fea321c6e15ba7fb5529089a87698d28a1263b3ba1da564622d2c42480036", size = 11182477, upload-time = "2026-09-08T00:16:50.955Z" },
-    { url = "https://files.pythonhosted.org/packages/3e/c8/563406050bd23aed73b971431a93d5e67f3dd31d7688f10e7d23729beefc/bgsage-2.0.20260907-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:d18e19676d9c30ff6f283a037b14acdb2c8d183ed3344d961637b92cc76dd0d1", size = 11238540, upload-time = "2026-09-08T00:16:53.647Z" },
-    { url = "https://files.pythonhosted.org/packages/b1/79/a5dfae1f7b0d93d15480e692b4fb90118ba773a8cc23a59d4aa1750e10d2/bgsage-2.0.20260907-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:429b96cc3ae07cb7c46824a83af363809fc3981881d8b35493e11273d6c4cbb5", size = 11183915, upload-time = "2026-09-08T00:16:56.572Z" },
-    { url = "https://files.pythonhosted.org/packages/88/56/7e9c8dc75117b454a30d711db2ebb6b69c6e8edfa0062f5974b7d5c5a9d1/bgsage-2.0.20260907-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:50713fa14fbf9d9b4495b1e30729eb4c2c0dd6c5aa88de8fddb5e8d178a17814", size = 11488217, upload-time = "2026-09-08T00:16:59.222Z" },
-    { url = "https://files.pythonhosted.org/packages/49/85/e3e854de7d9193dd0d3e8648951e15065290707153bd86a9c3bae37159f8/bgsage-2.0.20260907-cp311-cp311-win_amd64.whl", hash = "sha256:e20469aa5658edd25b9e55fa2507aaaad9a4aee680525216c97deecf949a03d8", size = 11184006, upload-time = "2026-09-08T00:17:02.443Z" },
-    { url = "https://files.pythonhosted.org/packages/61/5e/21da9e59f5a3e32b6faa55470575306930b5dbb993c5418449d209031c80/bgsage-2.0.20260907-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:144ba6ff278b6cc2988b8bd715041b1a41f6e2583845efaac8be9b8d6e081ad7", size = 11248439, upload-time = "2026-09-08T00:17:05.377Z" },
-    { url = "https://files.pythonhosted.org/packages/be/a5/1cb8bf20fb58c066250ea0812eeb5996186d5e34dfb7f5568ca28cf954a4/bgsage-2.0.20260907-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:cab9e54fd64813756ce9b0b5ed017901535fc906dbd9e474e74535c30628a1c3", size = 11188154, upload-time = "2026-09-08T00:17:08.264Z" },
-    { url = "https://files.pythonhosted.org/packages/e9/64/d9366e6586863cfa2af11e547e1cb31e6124efddc3f01f4c8b8af9e507e8/bgsage-2.0.20260907-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:97e3633b73784456300ee70c7d2bb34622a583ac5b3ab17a4225f7393c568108", size = 11492366, upload-time = "2026-09-08T00:17:11.187Z" },
-    { url = "https://files.pythonhosted.org/packages/85/72/af9cea8720532a15d68061d675163989141b484d54fe7075bf16e196130e/bgsage-2.0.20260907-cp312-cp312-win_amd64.whl", hash = "sha256:f752c062ca838c6e67911183c23021e95f25f3604fbcdd9b1ae1be15202fe21a", size = 11187898, upload-time = "2026-09-08T00:17:13.731Z" },
-    { url = "https://files.pythonhosted.org/packages/bd/4c/dbc7a57e8b46d4495d805940fa2352642e1a1abc2b6845f94016878a6355/bgsage-2.0.20260907-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:7ca258b3f42c192c9260df51f46dd596a8042bfc3846d8806d7d628fa74e5b17", size = 11248406, upload-time = "2026-09-08T00:17:16.692Z" },
-    { url = "https://files.pythonhosted.org/packages/74/fd/593c60df440e87659b6562e893259b4b973c6eacfa899b6020e343b83350/bgsage-2.0.20260907-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:bf3d314a0177207c8aad5bf357dcf1d01557c37c9ec8c9e1a3881a2f36d99199", size = 11188178, upload-time = "2026-09-08T00:17:19.565Z" },
-    { url = "https://files.pythonhosted.org/packages/22/0d/2b9bc30aa0fd021a3a978d7df7eaea39ee5d2c6a190cd77e78feea321f0d/bgsage-2.0.20260907-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:90b6451a9c42e8ef6f7e2cc9a2a1f2901440a870ae671c8996ca3a3b1eee4d2d", size = 11492370, upload-time = "2026-09-08T00:17:22.171Z" },
-    { url = "https://files.pythonhosted.org/packages/8c/3b/9cbf0896b57156d0f93cfa189d786aac3cb8da470a0e5095a81e92ba2061/bgsage-2.0.20260907-cp313-cp313-win_amd64.whl", hash = "sha256:d6987b5e19477cb7ac70361e7d9e4b9cdb3c4f44f7216bf645a0496c51a01764", size = 11187904, upload-time = "2026-09-08T00:17:25.073Z" },
-    { url = "https://files.pythonhosted.org/packages/e8/21/750e2f5c9ee75529045282fab72ce8f4379534cfabd2eb5a9b06975f6649/bgsage-2.0.20260907-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:c46c2f6fa603b5813097ae17d338cf981b20df4854a2479fc6dc568d1c27e244", size = 11248572, upload-time = "2026-09-08T00:17:27.572Z" },
-    { url = "https://files.pythonhosted.org/packages/7c/5f/f4cc330d1d64a21d2867cd072ce101412ad7414a817f2fd42169eca042e2/bgsage-2.0.20260907-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:5220116df2a606f54ae4c30d5ef1b10e62a8ed30d2dfb565135ba0c8e6c4db63", size = 11189396, upload-time = "2026-09-08T00:17:30.407Z" },
-    { url = "https://files.pythonhosted.org/packages/57/c1/9f93783c6324d866688f5c0fff207775672da07b635d3e118c509b5a15d1/bgsage-2.0.20260907-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9de59dea1b3b5556f5be705156656c51384a9c790a671e693437808d7a9b7a6d", size = 11492756, upload-time = "2026-09-08T00:17:33.018Z" },
-    { url = "https://files.pythonhosted.org/packages/f9/4d/ff6a9445dc2ea3488f5ded937c3cf3820c821fccd0ddb33b8403d8deb7e9/bgsage-2.0.20260907-cp314-cp314-win_amd64.whl", hash = "sha256:cff0ce726365fc0d0a14c1fcc3364a0aabc254e669f0ff0d0b7c03379fa6550f", size = 11204323, upload-time = "2026-09-08T00:17:35.6Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/fe/2facf8b8d324e03702079d09fcd52673bd45d48ccf310f82898b22564746/bgsage-2.2.20261202-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:bc31a9b9e0fb7a4fd44a9c3b749064d5d9dced0aef87797f30800045d3687e16", size = 13924908, upload-time = "2026-12-02T18:49:44.184Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/00/a9754ba6109748df3757891f6c6e5359bb5769ed58c0832a61c67b177e1c/bgsage-2.2.20261202-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:d13165cd3fd956d8d7f17decb804f4eeeb7fd962856771a2f42193a2669d78bc", size = 13872779, upload-time = "2026-12-02T18:49:47.034Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/0e/6f5632198039bcc61cd70459cd4c2f2cd049ae99a78f2a03e20a1530a761/bgsage-2.2.20261202-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:411c8f600ad91b79b8a370d00b955e51e0ccea4d1f879b029cb079bbc0cd4f85", size = 14172798, upload-time = "2026-12-02T18:49:49.979Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/57/5d334da4202313ed530d60611b112c912565f49ecfd3a65b56164ae8ae25/bgsage-2.2.20261202-cp310-cp310-win_amd64.whl", hash = "sha256:4490d8f12b580f7f6ad5fabf99f002e8ea7e831354f58c7254fb93a461002793", size = 13862574, upload-time = "2026-12-02T18:49:52.947Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/33/7aab2758eb8822aa3fd5c2ba611016ed5c9ba78a1b0436e43706472fe3fd/bgsage-2.2.20261202-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:02b0a3e1e741ea7c37e5d9931dad065a906f26bd4ce978cc7f093d18868db370", size = 13926062, upload-time = "2026-12-02T18:49:55.854Z" },
+    { url = "https://files.pythonhosted.org/packages/42/d7/03cf08637831a01dbb5444f7c73a60e40e07381e37cfed309455e7ce8bb9/bgsage-2.2.20261202-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:6afac94a567ad6cbafc4a5862f57cf404cfd66757a11f44cfbb6241f83d7dbeb", size = 13874150, upload-time = "2026-12-02T18:50:00.025Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/81/38492e69522aa18a3d002a810abff5c0be79b40f7675102a314809a78c84/bgsage-2.2.20261202-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:408c423cf2cf8650391e00fbf8a9b8d4931bdbfce269117136aba3d947b5f7e0", size = 14175355, upload-time = "2026-12-02T18:50:03.217Z" },
+    { url = "https://files.pythonhosted.org/packages/94/9b/8b68233b4adbaeda45634a43f1885a9221013a30ea8e5076eab35fbf4282/bgsage-2.2.20261202-cp311-cp311-win_amd64.whl", hash = "sha256:83dd68429dc8de313edf1a26c384c0748b5cda75d9d792dc375b52946351f469", size = 13864124, upload-time = "2026-12-02T18:50:06.062Z" },
+    { url = "https://files.pythonhosted.org/packages/b0/4f/d50ae2de21290e3550d531a9da6597d10da874e5a6e551ac2419a67d7e35/bgsage-2.2.20261202-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:cfa97d04600650e0e52fb4ea1f12655c378d05ae23228eaefd1bef642c722e8f", size = 13934633, upload-time = "2026-12-02T18:50:09.097Z" },
+    { url = "https://files.pythonhosted.org/packages/de/a6/99fd5770115d298acf1376d10ba98e09e92e1cc92eb9dc92a55f3787942f/bgsage-2.2.20261202-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:3d1991e37b97dfe6ac9f7e6d2f08d2791e32ff7766ba5938c03fecb1448c663b", size = 13877707, upload-time = "2026-12-02T18:50:11.902Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/cd/e42bed4b9391909c351cf1807de605c5bcb443f19db1979a7843c4627012/bgsage-2.2.20261202-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c544dcc47fdd52e920655a02694c0c2f3955d52ca61f7ac1689a5fdc39e3e379", size = 14178975, upload-time = "2026-12-02T18:50:14.821Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/44/5b96d48bd61cd6097bbe52fee7d76bef62b99131255dd5c94548c5acd787/bgsage-2.2.20261202-cp312-cp312-win_amd64.whl", hash = "sha256:57d064f8322da80e2a432a26e2b1988bc5dbd8251e55d9571687c712551babc3", size = 13869009, upload-time = "2026-12-02T18:50:17.74Z" },
+    { url = "https://files.pythonhosted.org/packages/25/e1/d919517fd18f361cd9d34f27a0bdcf89a96ca7fc9a8c402edcbd2dc06fb5/bgsage-2.2.20261202-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:79ab5c2e21eeebcadc253dccca719e1b6db28b3b88f6de7c7f187a374775d757", size = 13934648, upload-time = "2026-12-02T18:50:20.472Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/ad/17af7e5bf857a763f7559948c83253dae3ada2efeea9c03d593848b4ca98/bgsage-2.2.20261202-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:7ce7cf4f587b5c1f4f78ebfa47ed387b7a2ea5db502788848e4c8d66eeab9103", size = 13877694, upload-time = "2026-12-02T18:50:23.255Z" },
+    { url = "https://files.pythonhosted.org/packages/97/37/3a311c4ebb0e010e428982f660b63a3bdea44e203b3c78200097c612b6cb/bgsage-2.2.20261202-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:1512b701fb12a8a0ecdb1dbb645d9b710afa1ed2de188ab7e195e69e1dd399ee", size = 14178777, upload-time = "2026-12-02T18:50:26.208Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/c7/337a0e12332886db37247b443bb84229b1778390a9b50b9230606018636f/bgsage-2.2.20261202-cp313-cp313-win_amd64.whl", hash = "sha256:28c3b58bd384a75344a23a8d9b0d8d97b83cd43aa531828ef4ddf3569dadfda5", size = 13868990, upload-time = "2026-12-02T18:50:29.275Z" },
+    { url = "https://files.pythonhosted.org/packages/68/de/82e4fce7b71def64b665749cc6c75fa3cc65b75c3bf60f747d65079b1d22/bgsage-2.2.20261202-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:682028688003b271f4de8779ee32bf36e89d703b0eb895d97377eade7433d9ba", size = 13935753, upload-time = "2026-12-02T18:50:32.206Z" },
+    { url = "https://files.pythonhosted.org/packages/51/55/376f306f711f4380a6f13ed5bf5b86eddff55dc03f9f0fb306594ee31cf2/bgsage-2.2.20261202-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:987edcc9290d7e35eba3f1de9305321f447c40973856a170a085edf0c2a98a3d", size = 13878987, upload-time = "2026-12-02T18:50:35.354Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/5e/187bf28a8e64d3a9f90dc99dabe0c084c072dc810b210bcf66dff12f0c53/bgsage-2.2.20261202-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f1d58d38dfabdd468340ea8122b74d5ae21a46ce074503ed6ed08b9b56fb8d12", size = 14179207, upload-time = "2026-12-02T18:50:38.764Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/c3/ce519c136ba1bb6be0c4a866d5e52fb2d49a23664eaaa653998974fc2c75/bgsage-2.2.20261202-cp314-cp314-win_amd64.whl", hash = "sha256:2259cfba9c2213a01f216270f7e95b503f626ce68a9072b064861724946619c8", size = 13883734, upload-time = "2026-12-02T18:50:41.711Z" },
 ]
 
 [[package]]
@@ -58,14 +58,14 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "bgsage", marker = "extra == 'engine'", specifier = ">=2.0.20260907" },
+    { name = "bgsage", marker = "extra == 'engine'", specifier = ">=2.2.20261202" },
     { name = "pyyaml", marker = "extra == 'engine'", specifier = ">=6.0.3" },
 ]
 provides-extras = ["engine"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "bgsage", specifier = ">=2.0.20260907" },
+    { name = "bgsage", specifier = ">=2.2.20261202" },
     { name = "pyyaml", specifier = ">=6.0.3" },
 ]
 

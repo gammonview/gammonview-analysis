@@ -231,12 +231,10 @@ void cube_nply(const GvEngine& e, const GvRequest& r, const Board& board, const 
         cd=cube_decision_1ply(p,ci,cube_efficiency(p,is_race(board),pp,op));
     } else {
         PubEval prefilter;
-        cd=cube_decision_nply(board,ci,*e.strategy,r.ply,filter,r.threads,&prefilter);
+        // bgsage 2.2: the probabilities come from the cube decision's own
+        // tree, not a second cubeless pass (mobile.cpp, upstream 66df861).
+        cd=cube_decision_nply(board,ci,*e.strategy,r.ply,filter,r.threads,&prefilter,&p);
         check_budget();
-        MultiPlyStrategy multipy(e.strategy,r.ply,filter,false,r.threads>1,r.threads);
-        multipy.set_bearoff_db(&e.db);
-        const Board flipped=flip(board);
-        p=invert_probs(multipy.evaluate_probs(flipped,flipped)); multipy.clear_cache();
     }
     const char* action=!cd.should_double ? "No Double" : cd.is_beaver ? "Double/Beaver" : cd.should_take ? "Double/Take" : "Double/Pass";
     s << "{\"probs\":"; array(s,p);

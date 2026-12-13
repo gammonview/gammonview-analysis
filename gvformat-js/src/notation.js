@@ -13,18 +13,120 @@
 //     with the `*` on the leg that hit (`8/7* 7/1`);
 //   - identical legs group with a repeat count (`4/2 4/2` -> `4/2(2)`).
 //
-// Faithful port of bgsage.text_export.compute_move_notation. Board convention
+// Faithful port of bgsage.text_export.compute_move_notation as of bgsage 2.1.
+// Board convention
 // (identical to that function): the mover's own perspective -- index 1..24 are
 // signed point counts (positive = mover, negative = opponent), index 25 is the
 // mover's bar (non-negative count), borne-off checkers are implicit (derived
 // from the drop in the mover's on-board total). Keep in lockstep with
 // gvformat/notation.py.
 
+const isDie = (v) => Number.isInteger(v) && v >= 1 && v <= 6;
+
 /**
- * Render a checker play from mover-perspective before/after boards. Returns
- * notation like "13/7 8/7", "bar/20*", or "6/off(2)" -- "" for a no-move.
+ * Legal single-die moves for the mover: `[from, to, boardAfter]`. The engine's
+ * rules -- a bar checker enters first, bearing off needs every checker home, an
+ * oversize die bears off only from the highest occupied point. Index 0 (the
+ * opponent's bar) is never touched; this frame does not represent it.
  */
-export function canonicalNotation(before, after, die1, die2) {
+function legalSingleDieMoves(board, die) {
+  const moves = [];
+  const land = (after, target) => { after[target] = after[target] === -1 ? 1 : after[target] + 1; };
+  if (board[25] > 0) {
+    const target = 25 - die;
+    if (board[target] >= -1) {
+      const after = board.slice();
+      after[25] -= 1;
+      land(after, target);
+      moves.push([25, target, after]);
+    }
+    return moves;
+  }
+  let bearoff = true;
+  for (let p = 7; p < 25; p++) if (board[p] > 0) { bearoff = false; break; }
+  let highest = 0;
+  if (bearoff) for (let p = 6; p > 0; p--) if (board[p] > 0) { highest = p; break; }
+  for (let p = 1; p < 25; p++) {
+    if (board[p] <= 0) continue;
+    const target = p - die;
+    if (target >= 1) {
+      if (board[target] >= -1) {
+        const after = board.slice();
+        after[p] -= 1;
+        land(after, target);
+        moves.push([p, target, after]);
+      }
+    } else if (bearoff && (target === 0 || p === highest)) {
+      const after = board.slice();
+      after[p] -= 1;
+      moves.push([p, 0, after]);
+    }
+  }
+  return moves;
+}
+
+const sameBoard = (x, y) => { for (let i = 1; i < 26; i++) if (x[i] !== y[i]) return false; return true; };
+
+/**
+ * The checker plays that take `before` to `after` with this roll, one
+ * `[from, to, hit]` per checker journey, found by searching legal single-die
+ * moves (so `bar/21* 24/21`, never `bar/21 24/21*`: the entry comes first).
+ * Chained steps merge (13/8 8/5 -> 13/5) but never across a hit. Boards compare
+ * on points 1-25. `null` when no legal sequence connects them -- the caller
+ * falls back to the diff pairing. Mirrors `_resolve_legal_steps`.
+ */
+function resolveLegalSteps(before, after, die1, die2) {
+  if (!isDie(die1) || !isDie(die2) || before.length !== 26 || after.length !== 26) return null;
+  const goal = [0, ...after.slice(1, 26)];
+  const start = [0, ...before.slice(1, 26)];
+  if (sameBoard(start, goal)) return [];
+
+  const search = (board, dice) => {
+    const tried = new Set();
+    for (let i = 0; i < dice.length; i++) {
+      const die = dice[i];
+      if (tried.has(die)) continue;
+      tried.add(die);
+      const rest = [...dice.slice(0, i), ...dice.slice(i + 1)];
+      for (const [frm, to, next] of legalSingleDieMoves(board, die)) {
+        // Only a point holding more checkers than it ends with can lose one.
+        if (board[frm] <= goal[frm]) continue;
+        const step = [frm, to, to >= 1 && to <= 24 && board[to] === -1];
+        if (sameBoard(next, goal)) return [step];
+        if (!rest.length) continue;
+        const tail = search(next, rest);
+        if (tail !== null) return [step, ...tail];
+      }
+    }
+    return null;
+  };
+
+  const plays = search(start, die1 === die2 ? [die1, die1, die1, die1] : [die1, die2]);
+  if (plays === null) return null;
+
+  // A step from a point an earlier step reached continues that journey (the
+  // latest one, when several could) -- checkers are indistinguishable.
+  const steps = [];
+  for (const [frm, to, hit] of plays) {
+    let joined = false;
+    for (let i = steps.length - 1; i >= 0; i--) {
+      if (steps[i][1] === frm && !steps[i][2]) {
+        steps[i] = [steps[i][0], to, hit];
+        joined = true;
+        break;
+      }
+    }
+    if (!joined) steps.push([frm, to, hit]);
+  }
+  return steps;
+}
+
+/**
+ * Pair the points that lost checkers with those that gained them, by die value
+ * first -- bgsage's historical rule, kept for boards no legal play connects.
+ * Mirrors `_pair_by_board_diff`.
+ */
+function pairByBoardDiff(before, after, die1, die2) {
   const hitPoints = new Set();
   for (let i = 1; i < 25; i++) {
     if (before[i] < 0 && (after[i] >= 0 || after[i] > before[i])) hitPoints.add(i);
@@ -153,7 +255,20 @@ export function canonicalNotation(before, after, die1, die2) {
     }
   }
 
-  moves.sort((a, b) => (b[0] - a[0]) || (b[1] - a[1]));
+  return moves;
+}
+
+/**
+ * Render a checker play from mover-perspective before/after boards. Returns
+ * notation like "13/7 8/7", "bar/20*", or "6/off(2)" -- "" for a no-move. The
+ * steps come from a legal play of the dice; boards no play of the roll connects
+ * fall back to pairing the board diff (bgsage 2.1's rule).
+ */
+export function canonicalNotation(before, after, die1, die2) {
+  const moves = resolveLegalSteps(before, after, die1, die2) ?? pairByBoardDiff(before, after, die1, die2);
+
+  // Highest origin first; among identical moves the hit leads (bar/23* bar/23).
+  moves.sort((a, b) => (b[0] - a[0]) || (b[1] - a[1]) || (Number(b[2]) - Number(a[2])));
 
   const combined = [];
   for (const [f, t, h] of moves) {

@@ -43,7 +43,7 @@ Issues = "https://github.com/gammonview/gammonview-analysis/issues"
 # covers the larger work regardless). That is why this repo can be MIT. The
 # browser engine in gvengine-js/ is the one exception, and its MPL file says so.
 engine = [
-    "bgsage>=2.0.20260907",
+    "bgsage>=2.2.20261202",
     "pyyaml>=6.0.3",
 ]
 
@@ -51,7 +51,7 @@ engine = [
 # Default dev environment: `uv sync` installs these so the analysis package and
 # the full test suite (which analyzes a real .mat) run out of the box.
 dev = [
-    "bgsage>=2.0.20260907",
+    "bgsage>=2.2.20261202",
     "pyyaml>=6.0.3",
 ]
 

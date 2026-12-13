@@ -14,8 +14,8 @@ byte-for-byte on the ``notation`` field:
     split with the ``*`` on the leg that hit (``8/7* 7/1``);
   - identical legs group with a repeat count (``4/2 4/2`` -> ``4/2(2)``).
 
-This is a faithful port of ``bgsage.text_export.compute_move_notation`` (the
-reference the analyzer path already renders through, via bgsage). ``gvformat``
+This is a faithful port of ``bgsage.text_export.compute_move_notation`` as of
+bgsage 2.1 (the reference the analyzer path already renders through, via bgsage). ``gvformat``
 is deliberately engine-free, so the algorithm is reproduced here rather than
 imported; keep it in lockstep with the bgsage function and with the JS mirror
 (``gvformat-js/src/notation.js``).
@@ -32,14 +32,128 @@ and BGF absolute frame into this frame.
 from __future__ import annotations
 
 
-def canonical_notation(
-    before: list[int], after: list[int], die1: int, die2: int
-) -> str:
-    """Render a checker play from mover-perspective before/after boards.
+def _is_die(value: int) -> bool:
+    return isinstance(value, int) and 1 <= value <= 6
 
-    ``before``/``after`` follow the mover-perspective convention documented in
-    this module. Returns notation like ``"13/7 8/7"``, ``"bar/20*"``, or
-    ``"6/off(2)"`` -- an empty string for a no-move (dance).
+
+def _legal_single_die_moves(
+    board: list[int], die: int
+) -> list[tuple[int, int, list[int]]]:
+    """Legal single-die moves for the mover: ``(from, to, board_after)``.
+
+    The engine's rules, in pure Python: a bar checker must enter first, bearing
+    off needs every checker home, and an oversize die bears off only from the
+    highest occupied point. Index 0 (the opponent's bar) is never touched --
+    this frame does not represent it -- so a hit just turns a ``-1`` into ``1``.
+    """
+    moves: list[tuple[int, int, list[int]]] = []
+    if board[25] > 0:
+        target = 25 - die
+        if board[target] >= -1:
+            after = list(board)
+            after[25] -= 1
+            after[target] = 1 if after[target] == -1 else after[target] + 1
+            moves.append((25, target, after))
+        return moves
+
+    bearoff = all(board[p] <= 0 for p in range(7, 25))
+    highest = 0
+    if bearoff:
+        for p in range(6, 0, -1):
+            if board[p] > 0:
+                highest = p
+                break
+
+    for p in range(1, 25):
+        if board[p] <= 0:
+            continue
+        target = p - die
+        if target >= 1:
+            if board[target] >= -1:
+                after = list(board)
+                after[p] -= 1
+                after[target] = 1 if after[target] == -1 else after[target] + 1
+                moves.append((p, target, after))
+        elif bearoff and (target == 0 or p == highest):
+            after = list(board)
+            after[p] -= 1
+            moves.append((p, 0, after))
+    return moves
+
+
+def _resolve_legal_steps(
+    before: list[int], after: list[int], die1: int, die2: int
+) -> list[tuple[int, int, bool]] | None:
+    """The checker plays that take ``before`` to ``after`` with this roll, one
+    ``(from, to, hit)`` per checker journey, found by searching sequences of
+    legal single-die moves -- so every step is a play that can be made.
+
+    The board diff alone cannot say which die moved which checker: with a 6-3
+    and checkers on the 5- and 4-points, 5/2 4/off is the only legal reading
+    (the 6 bears the 4-point checker off once the 5-point is empty), but a
+    die-first pairing gives "5/off 4/2". And a bar entry is always the first
+    step, so ``bar/21* 24/21`` -- not ``bar/21 24/21*`` -- names the hit.
+
+    Chained steps merge into one journey (13/8 then 8/5 reads 13/5) but never
+    across a hit (24/18* 18/13). Boards compare on points 1-25 only. Returns
+    ``None`` when no legal sequence connects the boards (no dice, or not this
+    roll's play), so the caller falls back to the diff pairing.
+    """
+    if not (_is_die(die1) and _is_die(die2)) or len(before) != 26 or len(after) != 26:
+        return None
+    target = list(after[1:26])
+    if list(before[1:26]) == target:
+        return []
+    start = [0] + list(before[1:26])
+    goal = [0] + target
+
+    def search(board: list[int], dice: list[int]) -> list[tuple[int, int, bool]] | None:
+        tried: set[int] = set()
+        for i, die in enumerate(dice):
+            if die in tried:
+                continue
+            tried.add(die)
+            rest = dice[:i] + dice[i + 1:]
+            for frm, to, next_board in _legal_single_die_moves(board, die):
+                # Only a point holding more checkers than it ends the turn with
+                # can still lose one -- this keeps the search to a few branches.
+                if board[frm] <= goal[frm]:
+                    continue
+                step = (frm, to, 1 <= to <= 24 and board[to] == -1)
+                if next_board == goal:
+                    return [step]
+                if not rest:
+                    continue
+                tail = search(next_board, rest)
+                if tail is not None:
+                    return [step] + tail
+        return None
+
+    plays = search(start, [die1] * 4 if die1 == die2 else [die1, die2])
+    if plays is None:
+        return None
+
+    # Checkers are indistinguishable, so a step from a point an earlier step
+    # reached continues that journey (the latest one, when several could).
+    steps: list[tuple[int, int, bool]] = []
+    for frm, to, hit in plays:
+        for i in range(len(steps) - 1, -1, -1):
+            prior_from, prior_to, prior_hit = steps[i]
+            if prior_to == frm and not prior_hit:
+                steps[i] = (prior_from, to, hit)
+                break
+        else:
+            steps.append((frm, to, hit))
+    return steps
+
+
+def _pair_by_board_diff(
+    before: list[int], after: list[int], die1: int, die2: int
+) -> list[tuple[int, int, bool]]:
+    """Pair the points that lost checkers with the points that gained them, by
+    die value first and arbitrarily after that -- bgsage's historical rule,
+    kept only for boards no legal play of the roll connects. It can name a
+    pairing nobody could play, but it always describes the board change.
     """
     hit_points: set[int] = set()
     for i in range(1, 25):
@@ -155,7 +269,26 @@ def canonical_notation(
                     moves[mi:mi + 1] = [(f, mid, True), (mid, t, h)]
                     break
 
-    moves.sort(key=lambda m: (-m[0], -m[1]))
+    return moves
+
+
+def canonical_notation(
+    before: list[int], after: list[int], die1: int, die2: int
+) -> str:
+    """Render a checker play from mover-perspective before/after boards.
+
+    ``before``/``after`` follow the mover-perspective convention documented in
+    this module. Returns notation like ``"13/7 8/7"``, ``"bar/20*"``, or
+    ``"6/off(2)"`` -- an empty string for a no-move (dance). The steps come
+    from a legal play of the dice; boards no play of the roll connects fall
+    back to pairing the board diff (bgsage 2.1's rule).
+    """
+    moves = _resolve_legal_steps(before, after, die1, die2)
+    if moves is None:
+        moves = _pair_by_board_diff(before, after, die1, die2)
+
+    # Highest origin first; among identical moves the hit leads (bar/23* bar/23).
+    moves.sort(key=lambda m: (-m[0], -m[1], not m[2]))
 
     combined: list[list] = []
     for f, t, h in moves:

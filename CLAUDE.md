@@ -138,7 +138,7 @@ Consumers install what they need:
 ## Dependency
 
 `bgsage` is the engine (PyPI), an **optional `[engine]` extra**, pinned
-`>=2.0.20260907`. Note it belongs in the extra, never in the base
+`>=2.2.20261202`. Note it belongs in the extra, never in the base
 `dependencies` — `gvformat` is zero-dep and `uv add` will put it in the wrong
 place if you let it.
 
@@ -160,6 +160,21 @@ are concentrated in the position families the specialists exist for. Luck
 figures move more than PR does, since luck is 1-ply and the routing reaches it
 directly.
 
+**2.2 (2026-12-02) makes S11R2 (`stage11r`) the production model**: the same
+24-NN layout and routing, with all seven specialists retrained on rollouts
+Stage 11 played and the snake rule widened to stragglers anywhere behind the
+prime. The 17 standard nets are unchanged. Regenerating the five goldens moved
+no best move and no cube action across 750 checker decisions, PR by at most
+0.07, and the best move's equity by at most 0.013. 2.1 also fixed
+`compute_move_notation`, which could name a play no legal move produces
+(`5/off 4/2` for `5/2 4/off`).
+
+**`main` after 2.2 is not a release to follow yet** (checked 2026-12-13). Its
+production model went `stage11r3` → `stage12` → `stage13` within a week, and
+Stage 13 is a new direct-cubeful architecture built for AVX-VNNI INT8 with
+fast-math flags. That threatens `gvengine-js`'s 5e-6 parity and makes
+cross-machine drift worse. Wait for a tagged release and measure it.
+
 **An engine upgrade invalidates `tests/golden/`** — the goldens pin the
 pipeline byte-for-byte, so every golden check fails at once. That is the
 signal, not a fault. Regenerate and read the diff:
@@ -167,6 +182,15 @@ signal, not a fault. Regenerate and read the diff:
 ```bash
 uv run python tests/regen_golden.py --check    # what would move
 uv run python tests/regen_golden.py            # rewrite them
+```
+
+Three gvformat-js fixture sets are built from the goldens and pin their bytes,
+so they go stale with them (`test_ogxm2_annos`/`_blocks` fail next). Rerun
+them and commit them together with the goldens:
+
+```bash
+for g in gen_ogxm2_blocks_fixtures gen_ogxm2_annos_fixtures gen_ogxm23_fixtures; do
+  uv run python tests/$g.py; done
 ```
 
 Regenerate **on the machine that owns them** — bgsage is not bit-reproducible

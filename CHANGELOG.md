@@ -15,6 +15,38 @@ behind several design decisions. Dates are the tag dates.
 
 ## Unreleased
 
+**bgsage 2.2.20261202** *(changed)*
+
+The `[engine]` extra now requires `bgsage>=2.2.20261202`, whose production model
+is S11R2 (`stage11r`): Stage 11's layout with its seven specialist nets
+retrained on rollouts, and the snake net covering stragglers anywhere behind
+the prime. Ordinary play is unchanged. On the five golden matches no best move
+or cube action moved and PR moved by at most 0.07. Move notation no longer
+names a play the dice cannot produce (bgsage 2.1's fix, e.g. `5/off 4/2` for
+`5/2 4/off`). Output `model_id` reads `gv-bgsage/2.2.20261202`.
+
+**Move notation follows a legal play of the dice** *(changed, gvformat and
+@gammonview/gvformat)*
+
+`canonical_notation` / `canonicalNotation` port bgsage 2.1's rule: the steps
+are found by searching legal single-die plays, and the old diff pairing is kept
+only for boards no play of the roll connects. So `bar/21* 24/21`, not
+`bar/21 24/21*` (the entry is played first), and `3/1 2/off`, not `3/off 2/1`.
+Converters and analysis agree again. They had split with the engine upgrade,
+since analysis renders through bgsage. On the sample `.xg`/`.bgf` files 33
+of 29,974 notations change. Held to bgsage 2.2's own function on 651,004 plays
+from random games, and JS to Python on 272,946 (11,982 through the fallback).
+
+**Browser engine on bgsage 2.2** *(changed, @gammonview/engine)*
+
+Built from bgsage 2.2.20261202 with its S11R2 networks. An n-ply cube's
+probabilities now come from the cube decision's own tree, as upstream's
+`mobile.cpp` does since 2.2. Needs the `@gammonview/gvformat` that carries the
+notation change above, or a played move's notation can differ from the
+service's. `build.sh` now starts from an empty `dist/`, so the last version's
+networks cannot ship beside the new ones, and stops when a compile fails. It
+used to fall through to copying the new assets beside the old wasm.
+
 ## 3.10.0 — 2026-12-12
 
 **A full cube rollout runs until the decision is settled** *(changed)*

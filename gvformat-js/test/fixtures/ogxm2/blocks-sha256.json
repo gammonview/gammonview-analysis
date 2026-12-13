@@ -1,23 +1,23 @@
 {
   "match-currencies": {
     "length": 4348,
-    "settled_sha256": "b9c333b52837647f1187d2d386289b4c82e8080923ded1ab0d0a203b39c24acc",
-    "sha256": "5cc934b87b37eedbf8e605e3b13b5b8df9b12585e018cf0657809de4d0bfa0c9"
+    "settled_sha256": "7ad7a2e45aa3e7d7c290831562f3bbc730defefb6db7ec92fa5429658ba5fd56",
+    "sha256": "45254618e2b199cb3a9fce35369552dbc55e17f78b0c5d13f95c6410a42aceb8"
   },
   "money-block-in-a-match": {
     "length": 4295,
-    "settled_sha256": "6149f3970ca300ab4425fb1eb892b765711d96ef8c402c32171e780c102b05e2",
-    "sha256": "53fa9260b98c1f523d5f9caf7fb0071a169e2ac3637f5c00eeb460fbc4333400"
+    "settled_sha256": "72dca281b4419395fa22c395b48dc18786e1941797343673e24b5ea5a6157509",
+    "sha256": "2c37decde7188d70a94cbe37050846ab30d46fcd2c0ce3065fa024659ccab478"
   },
   "money-in-a-match-currency": {
     "length": 5298,
-    "settled_sha256": "65e56559e49e01b5857b738c1bcfe919dc34a546c3ed7067b98db2f396856387",
-    "sha256": "5bb26a9a504b6e876e3524440b2f4b9753af9db34467d9c5e5852a124052b090"
+    "settled_sha256": "d3d269f99a39b3c438f082a1b5e39c5001657ed0fef3728acc0cca85b24cd859",
+    "sha256": "a58d71eba7e203d5eab73e0d4f48f908b4f2fcc9eea1f350593cb9fcc595e803"
   },
   "partial": {
     "length": 5371,
-    "settled_sha256": "93e0e8343228816c92a34247ad165116753159554fc96579c73f5297cfd7d01a",
-    "sha256": "9617535429003234b21f19dc6fe17aa031bcdd529561a4881b0eb0df2794fdcd"
+    "settled_sha256": "312f6e2733ff260c722d40e38e2051af07d16a619feb240a391f575e540545af",
+    "sha256": "fcdbc9ecca15e92e24e7d164f47cfa08a5939e4dd389ab879cfaeb494b114941"
   },
   "resigned": {
     "length": 693,
@@ -26,17 +26,17 @@
   },
   "rich-money": {
     "length": 6278,
-    "settled_sha256": "9d1b088910e1e634697b486ef2710ec4cb6bcb6774cdfd324bd2348164bce18d",
-    "sha256": "30a389de9447315c536b75d11367e98629c9a01c1d4a70825ccb81d775130e95"
+    "settled_sha256": "e3aa50a5cb3462b41aaa2401529ec6e85b9d7866f76212ed425b38fab8d1aafe",
+    "sha256": "46969c288f283a87f5bb9bdf4be7ae77c2128ac491607306a2a991a2809d5aac"
   },
   "two-blocks": {
     "length": 11338,
-    "settled_sha256": "0f2af2ac6c3b8812fba5979e837df118b7300cf3fdb58ad266f9bb1887900b4d",
-    "sha256": "f06da70afb628d16d610507f567bae26a513bc87ea279a993b18becb02e863f8"
+    "settled_sha256": "f861807e202448efc67c0879d834edb9eb3e8c5dcf2e54172e15cdddc9a9b3c8",
+    "sha256": "ce7ec550eb26c4e0517a55ea10f6650e85adaf54a1950d48176a5d446f0bef16"
   },
   "unholdable": {
     "length": 25736,
-    "settled_sha256": "23c7cd5a1b2b6e318e9a915fe0feed416232f5cfa4e9be6c2e160236f8ba98d0",
-    "sha256": "3d7fd7fd46d3bb6fd1d4e5d9158bfff1c4b75995f32377692a0a7ace80f18e81"
+    "settled_sha256": "60159c415c3ca6faf3eea4e2c7bfab854d26743ed5c00238fb371de7292fb85c",
+    "sha256": "72b7c9c67884d0ee0d0cb576df566c71775cc50603cada69e5fdecc31232c63a"
   }
 }

@@ -7,14 +7,25 @@ like.
 
 Originally observed against **bgsage 1.3.20260723**; line numbers are
 `site-packages/bgsage/analyzer.py` at that version. Re-checked against
-**2.0.20260907**, which is what we now depend on.
+**2.0.20260907**, and again against **2.2.20261202**, which is what we now
+depend on.
 
-| # | Issue | Status in 2.0 |
-|---|---|---|
-| 1 | The cube-aware conversion is uncapped | **Open** — and now deliberate |
-| 2 | Non-survivors keep a `1-ply` label | **Fixed upstream** |
-| 3 | Both promotion loops skip index 0 | **Fixed upstream** |
-| 4 | `_nply_eval` regresses probabilities | **Moot upstream** |
+| # | Issue | Status in 2.0 | Status in 2.2 |
+|---|---|---|---|
+| 1 | The cube-aware conversion is uncapped | **Open** — and now deliberate | **Open** |
+| 2 | Non-survivors keep a `1-ply` label | **Fixed upstream** | Fixed |
+| 3 | Both promotion loops skip index 0 | **Fixed upstream** | Fixed |
+| 4 | `_nply_eval` regresses probabilities | **Moot upstream** | Moot |
+
+**2.2 rewrote the call site we mirror without moving its numbers.** 2.1
+(`82e6397`) replaced `_CubefulAnalyzer._convert_move` with `convert_move` →
+`_cubeful_equity`, which runs `cubeful_equity_nply` on the flipped post-move
+board instead of `cubeful_probs_and_equity_nply`. `checker_eval._elevate`
+still calls the latter and still agrees with bgsage to 0.0 on every
+`test_screened_checker` case, root routing included, so the two are the same
+function. Issue 1 survives the rewrite: `convert_move` is still mapped over
+every candidate, and the test's "1-ply tail" check still finds bgsage's N-ply
+numbers on all 379 rows the screen leaves at 1-ply.
 
 Issue 1 is the one that pays for `gvanalysis/checker_eval.py`, and it is still
 there, so the local mitigation stays. Fixed entries are kept rather than
