@@ -15,6 +15,8 @@ behind several design decisions. Dates are the tag dates.
 
 ## Unreleased
 
+## 3.11.0 — 2026-12-15
+
 **bgsage 2.2.20261202** *(changed)*
 
 The `[engine]` extra now requires `bgsage>=2.2.20261202`, whose production model
